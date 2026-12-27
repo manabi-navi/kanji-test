@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漢字テストづくり</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#1b1d21);--card:light-dark(#ffffff,#25282d);--ink:light-dark(#2a2723,#ece9e3);--sub:light-dark(#6b645a,#b3ada3);--line:light-dark(#e3dccd,#3b3f45);--acc:light-dark(#2d5078,#9fbde0);--accbg:light-dark(#e4edf7,#2a3a50);--soft:light-dark(#f2ede2,#2c2f35);--ok:light-dark(#3d7a52,#8fd0a6);--red:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 20px;margin:0 0 18px}
+h1{font-size:30px;line-height:1.2;margin:0}
+.lead{color:var(--sub);margin:0;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin:0 0 18px}
+h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sc,var(--acc));color:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+h2 small{font-weight:400;font-size:14px;color:var(--sub)}
+.card.s1{--sc:light-dark(#3f6ea5,#8fb4e0);border-top:5px solid var(--sc)}
+.card.s2{--sc:light-dark(#5b8c3e,#9fd08a);border-top:5px solid var(--sc)}
+.card.s3{--sc:light-dark(#c87f2a,#e8b070);border-top:5px solid var(--sc)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+ol.phl{list-style:none;margin:8px 0;padding:0}
+.keybox{margin:8px 0}.keybox summary{cursor:pointer;font-weight:700}
+ul.keynote{margin:6px 0;padding-left:1.2em}ul.keynote li{margin:2px 0}
+.foot{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 6px}
+ol.phl li{display:grid;grid-template-columns:44px minmax(0,3fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+ol.phl li.head{font-size:13px;color:var(--sub);font-weight:700;border-top:0}
+ol.phl input[type=checkbox]{width:22px;height:22px;justify-self:center;accent-color:var(--acc)}
+ol.phl .dbt{grid-column:2 / -1;font-size:13px;color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.lab{font-weight:700;min-width:6em}
+.seg{display:inline-flex;border:1px solid var(--acc);border-radius:22px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:9px 16px;min-height:44px;line-height:26px}
+.seg label+label span{border-left:1px solid var(--acc)}
+.seg input:checked+span{background:var(--acc);color:var(--card)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+button,select,input[type=text],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:8px 16px;background:var(--card);border:1px solid var(--acc);color:var(--acc);border-radius:22px;cursor:pointer}
+button.main{background:var(--acc);color:var(--card)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text],input[type=password],textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--card);border-radius:8px}
+textarea{width:100%;min-height:80px}
+input[type=text]{width:100%}
+.note{font-size:14px;color:var(--sub);margin:4px 0 10px}
+.msg{min-height:1.4em;font-size:14px;color:var(--acc);margin:4px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:10px 0}
+.kgrid button{padding:0;min-height:44px;border-radius:8px;font:22px/1 "UD Digi Kyokasho N","UD デジタル 教科書体 N","BIZ UDPMincho",serif;color:var(--ink);border-color:var(--line)}
+.kgrid button.in{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
+.kgrid button.my::after{content:"";display:block;width:16px;height:3px;border-radius:2px;background:var(--ok);margin:3px auto 0}
+.kgrid.edit button{border-style:dashed}
+.units{margin:10px 0}
+.unit{margin:0 0 12px}
+.unit h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:6px 0 4px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.unit h3 .uc{font-weight:400;font-size:13px;color:var(--sub,#666)}
+.unit h3 button{margin-left:auto;font-size:13px;padding:4px 10px;min-height:32px}
+.unit .kgrid{margin:6px 0 0}
+.legend{font-size:13px;color:var(--sub);display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border-radius:3px}
+.legend .a{background:var(--accbg);border:1px solid var(--acc)}.legend .b{border-bottom:3px solid var(--ok)}
+details{margin-top:6px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+ol.qs{list-style:none;margin:0;padding:0}
+ol.qs li{border-top:1px solid var(--line);padding:5px 0}
+ol.qs li.rowhead{border-top:0;padding:10px 0 2px;font-size:13px;font-weight:700;color:var(--sub)}
+.qline{display:flex;gap:8px;align-items:center}
+.qn{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+.qt{flex:1;font-family:"UD Digi Kyokasho N","UD デジタル 教科書体 N","BIZ UDPMincho",serif;font-size:18px}
+.qt b{color:var(--acc);border-bottom:2px solid var(--acc)}
+.qt .em{color:var(--sub);font-family:"BIZ UDPGothic",sans-serif;font-size:13px}
+.qt .tag{font-family:"BIZ UDPGothic",sans-serif;font-size:12px;color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.qb{display:flex;gap:4px;flex:none}
+.qb button{min-width:44px;padding:4px 8px;font-size:14px;border-radius:8px}
+.ed{margin:8px 0 6px 36px;padding:12px;background:var(--soft);border-radius:10px;display:grid;gap:8px}
+.ed .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ed label{font-size:14px;font-weight:700}
+.err{color:var(--red);font-size:14px}
+.tabs{display:inline-flex;border:1px solid var(--acc);border-radius:22px;overflow:hidden;margin:0 0 10px}
+.tabs button{border:0;border-radius:0}
+.tabs button+button{border-left:1px solid var(--acc)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.pv{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;position:relative}
+.pv .wrap{transform-origin:0 0;position:absolute;left:0;top:0}
+.cur{font-size:14px;background:var(--soft);border-radius:8px;padding:8px 12px;margin:0 0 10px}
+.saved{list-style:none;padding:0;margin:8px 0 0}
+.saved li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.saved li .nm{flex:1 1 12em}
+.saved li.on .nm{font-weight:700;color:var(--acc)}
+.saved small{color:var(--sub)}
+.saved button{padding:4px 12px;font-size:14px;border-radius:8px}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--acc);color:var(--acc);border-radius:22px;cursor:pointer;position:relative}
+label.file input{position:absolute;opacity:0;inset:0;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="sheetcss">
+.sheet{position:relative;background:#fff;color:#000;box-sizing:border-box;padding:8mm;display:flex;flex-direction:row-reverse;gap:2mm;overflow:hidden;font-family:"UD Digi Kyokasho N","UD デジタル 教科書体 N","BIZ UDPMincho","BIZ UDMincho","IPAMincho","IPAGothic",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet *{box-sizing:border-box;min-width:0}
+.v{writing-mode:vertical-rl;white-space:nowrap}
+.hd{flex:none;display:flex;flex-direction:column;border:1pt solid #000;border-radius:2mm}
+.hd .tt{flex:none;display:flex;justify-content:center;align-items:flex-start;padding:4mm 0;border-bottom:.75pt solid #000;font-weight:bold;letter-spacing:.1em}
+.hd .tt .a{color:#e60012}
+.tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
+.hd .dt{display:flex;flex-direction:column;align-items:center;justify-content:space-around;border-bottom:.75pt solid #000;padding:2mm 0}
+.hd .lb{font-size:3.2mm;text-align:center;border-bottom:.75pt solid #000;padding:.6mm 0;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif}
+.hd .nmb{border-bottom:.75pt solid #000}
+.hd .ten{display:flex;align-items:flex-end;justify-content:flex-end;padding:1.5mm 2mm;font-size:5.5mm;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif}
+.hd .ten span{font-size:4mm;margin-right:.5mm}
+.ins{flex:none;display:flex;justify-content:center;padding-top:2mm}
+.ibx{display:inline-block;width:3.4mm;height:3.4mm;border:.8pt solid #000;vertical-align:middle;margin:.3mm 0}
+.rows{flex:1;display:flex;flex-direction:column;border-top:1pt solid #000;border-bottom:1pt solid #000}
+.qrow{flex:1 1 0;display:flex;flex-direction:row-reverse;min-height:0}
+.qrow+.qrow{border-top:.9pt dotted #333}
+.q{flex:1 1 0;width:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:1.4mm}
+.q .no{flex:none;border:.6pt solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;margin-bottom:1.2mm}
+.q .tx{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.g{display:block;writing-mode:vertical-rl;flex:none;white-space:nowrap}
+.g1{font-style:normal;writing-mode:vertical-rl}
+.bx{position:relative;border:1pt solid #000;flex:none;display:flex;flex-direction:column}
+.bx .c{position:relative;flex:none}
+.bx .ak{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bx .ak text{fill:#e60012;font-weight:bold;font-family:inherit}
+.hojo .bx .c::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5pt dashed #8a8a8a}
+.hojo .bx .c::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:.5pt dashed #8a8a8a}
+.bx .yo{position:absolute;left:100%;top:0;bottom:0;margin-left:.8mm;writing-mode:vertical-rl;display:flex;justify-content:center;align-items:center;line-height:1;white-space:nowrap}
+.tg{position:relative;flex:none;border-right:1pt solid #000;padding-right:.3mm}
+.zn{position:absolute;right:100%;top:0;margin-right:1.6mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.zn::before,.zn::after{content:"";display:block;width:100%;height:2.4mm;border:1pt solid #000;border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0}
+.zn::after{border-top:0;border-bottom:1pt solid #000;border-radius:0 0 50% 50% / 0 0 100% 100%}
+.zn .an{position:absolute;inset:3mm 0;writing-mode:vertical-rl;display:flex;justify-content:center;align-items:center;color:#e60012;font-weight:bold;white-space:nowrap;line-height:1}
+.tab{position:absolute;left:8mm;top:2mm;height:5.2mm;padding:0 3.5mm;border:.8pt solid #444;border-radius:2.6mm;background:#fff6dd;display:flex;align-items:center;font-size:3.3mm;font-weight:bold;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;letter-spacing:.05em}
+.deco{position:absolute;left:8mm;bottom:1.4mm;height:5.4mm;display:flex;align-items:center;gap:1.6mm;font-size:3mm;color:#333;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif}
+.deco svg{height:5mm;width:auto}
+.hd .hm{display:flex;flex-direction:column;align-items:center;justify-content:center;border-top:.75pt solid #000;padding:1.5mm 0}
+.hd .hm .ci{border:.8pt dashed #555;border-radius:50%}
+.hd .hm .t{font-size:2.6mm;margin-top:1mm;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;color:#333}
+.ura .uh{flex:none;font-weight:bold;letter-spacing:.06em;border:1pt solid #000;border-radius:2mm;padding:4mm 2.5mm}
+.ura .ug{display:grid;border-top:1pt solid #000;border-right:1pt solid #000;direction:rtl;align-self:flex-start;flex:none}
+.ura .ug div{border-left:.75pt solid #000;border-bottom:.75pt solid #000;position:relative}
+.ura.hojo .ug div::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5pt dashed #9a9a9a}
+.ura.hojo .ug div::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:.5pt dashed #9a9a9a}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>漢字テストづくり</h1>
+<p class="lead">漢字を選ぶか、問題の写真を入れるだけで、縦書きの漢字テストと答えのプリントができます。いまは6年の191字が入っています。</p>
+</header>
+
+<div class="grid">
+<div>
+<section class="card s1">
+<h2><span class="n">1</span>テストの形を決める</h2>
+<div class="row"><span class="lab">問題の数</span>
+<span class="seg"><label><input type="radio" name="cnt" value="10"><span>10問</span></label><label><input type="radio" name="cnt" value="25"><span>25問</span></label><label><input type="radio" name="cnt" value="50" checked><span>50問</span></label></span></div>
+<div class="row"><span class="lab">問題の種類</span>
+<span class="seg"><label><input type="radio" name="mode" value="kaki" checked><span>書き</span></label><label><input type="radio" name="mode" value="yomi"><span>読み</span></label></span></div>
+<div class="row"><label class="chk"><input type="checkbox" id="okRow" checked> 最後の段を、送りがなもいっしょに書く問題にする</label></div>
+<div class="row"><label class="chk"><input type="checkbox" id="hojo" checked> □に十字の補助線を入れる</label>
+<label class="chk"><input type="checkbox" id="ura" checked> うらに練習のわくをつける</label></div>
+<div class="row"><span class="lab">題名</span><input type="text" id="title" placeholder="空けておくと「漢字50問プリント」などになります" style="flex:1"></div>
+<p class="note" id="paper"></p>
+</section>
+
+<section class="card s2">
+<h2><span class="n">2</span>漢字をえらぶ</h2>
+<div class="row"><span class="lab">学年</span><select id="grade" aria-label="学年"></select></div>
+<div class="row">
+<button class="main" id="fillRand">おまかせで残りをうめる</button>
+<button id="fillMy">マイリストからおまかせ</button>
+<button id="clearAll">問題をぜんぶけす</button>
+</div>
+<p class="msg" id="kmsg" role="status"></p>
+<p class="note">漢字をおすとテストに入ります。もう一度おすと、その問題をけします。</p>
+<div class="legend"><span><i class="a"></i>テストに入っている</span><span><i class="b"></i>マイリスト（習った漢字など）</span></div>
+<div class="row" id="kviewRow" hidden><span class="lab">ならべ方</span><span class="seg"><label><input type="radio" name="kview" value="unit" checked><span>単元から選ぶ</span></label><label><input type="radio" name="kview" value="list"><span>一覧から選ぶ</span></label></span></div>
+<p class="note" id="usrc" hidden></p>
+<div class="row"><span class="lab">出題の順番</span><span class="seg"><label><input type="radio" name="qorder" value="book"><span>教科書の順</span></label><label><input type="radio" name="qorder" value="rand"><span>ランダム</span></label></span><button id="reShuf" hidden>もう一度まぜる</button></div>
+<p class="note" id="ordNote"></p>
+<div id="kgrid"></div>
+<div class="row"><label class="chk"><input type="checkbox" id="myEdit"> マイリストを直す（おした漢字をマイリストに入れる・外す）</label></div>
+<div class="row" id="myBtns" hidden><button id="myAll">この学年をぜんぶ入れる</button><button id="myNone">この学年をぜんぶ外す</button></div>
+<details>
+<summary>漢字をまとめて入力する</summary>
+<p class="note">漢字をならべて入れてください。あいている番号にじゅんに入ります。例：異遺域宇映</p>
+<textarea id="bulk" aria-label="まとめて入れる漢字"></textarea>
+<div class="row" style="margin-top:8px"><button id="bulkGo">入れる</button></div>
+</details>
+</section>
+<section class="card s2">
+<h2><span class="n">2</span>写真から作る <small>（もう一つの作り方）</small></h2>
+<p class="note">漢字テストやドリルの写真を入れて「読み取る」をおすと、AI（Claude）が写っている問題を読み取ります。読み取った問題をたしかめて直してから、テストに入れます。</p>
+<p class="note" id="keyNone">写真から作るには、使う人が自分で用意したAnthropic（Claude）のAPIキーが必要です。キーがなくても、漢字を選んで作る・保存・印刷はすべて使えます。</p>
+<details class="keybox" id="keyBox">
+<summary>APIキーを入れる</summary>
+<div class="row"><input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="AnthropicのAPIキー" style="flex:1"></div>
+<div class="row"><label class="chk"><input type="checkbox" id="keyKeep"> このブラウザに覚えておく（自分だけが使うパソコンのときだけ）</label></div>
+<div class="row"><button class="main" id="keyUse">このキーを使う</button><button id="keyDel">キーを消す</button></div>
+<p class="msg" id="keyMsg" role="status"></p>
+<ul class="note keynote">
+<li>キーは、はじめは「このタブを閉じるまで」だけ覚えます。学校の共有パソコンでは「このブラウザに覚えておく」を使わず、使い終わったら「キーを消す」をおしてください。</li>
+<li>キーは、このブラウザからAnthropic社へ直接送るだけです。保存したテストやファイルには入りません。</li>
+<li>写真は、このブラウザからAnthropic社に直接送られ、Claudeが読み取ります。子どもの名前や顔、答案の名前の欄が写らないようにしてください。</li>
+<li>読み取りの利用料は、キーの持ち主の負担です（Anthropic社の料金がかかります）。</li>
+</ul>
+</details>
+<div class="row"><label class="file">写真をえらぶ<input type="file" id="phFile" accept="image/*" multiple></label><button class="main" id="phGo" disabled>読み取る</button><button id="phClr" hidden>写真をはずす</button></div>
+<div class="thumbs" id="phThumbs"></div>
+<p class="msg" id="phMsg" role="status"></p>
+<div id="phRes" hidden>
+<p class="note">赤い字の「たしかめて」は、写真に答えの漢字がなく、読みから考えて入れた問題です。言葉の中の【 】が問題になる漢字です。</p>
+<ol class="phl" id="phList"></ol>
+<div class="row"><button class="main" id="phIn">チェックした問題をテストに入れる</button><button id="phFill">あいたところをおまかせでうめる</button></div>
+</div>
+</section>
+</div>
+
+<div>
+<section class="card s3">
+<h2><span class="n">3</span>見て、保存して、印刷する</h2>
+<div class="tabs" role="group" aria-label="見本の切りかえ">
+<button data-v="test" aria-pressed="true">テスト</button><button data-v="ura" aria-pressed="false">うら</button><button data-v="ans" aria-pressed="false">答え</button>
+</div>
+<div class="pv" id="pv"><div class="wrap" id="pvw"></div></div>
+
+<div class="cur" id="cur" style="margin-top:14px"></div>
+<div class="row"><input type="text" id="saveName" placeholder="名前（例：12月 漢字50問プリント①）" style="flex:1" aria-label="テストの名前"></div>
+<div class="row">
+<button class="main" id="saveBtn">保存する</button>
+<button id="saveNewBtn">新しいテストとして保存</button>
+<button id="newBtn">新しいテストを作る</button>
+</div>
+<p class="msg" id="saveMsg" role="status"></p>
+
+<div class="row" style="margin-top:6px">
+<button class="main" id="dlTest">テストを印刷する</button>
+<button id="dlAns">答えを印刷する</button>
+</div>
+<p class="msg" id="dlMsg" role="status"></p>
+<p class="note">ボタンをおすと、印刷の画面がべつのタブで開きます。「印刷する」をおし、プリンターの用紙は <b id="paper2"></b>、倍率は「100%（実際のサイズ）」にします。PDFにしたいときは、印刷の画面で「PDFとして保存」を選びます。タブが開かないときは、印刷用のファイルが保存されるので、それを開いてください。</p>
+</section>
+
+<section class="card">
+<h2>保存したテスト</h2>
+<p class="note">保存したテストは、このブラウザの中だけに残ります。ほかのパソコンでは見えません。ブラウザの記録を消すと消えます。</p>
+<ul class="saved" id="saved"></ul>
+<details>
+<summary>ほかの先生とファイルでやりとりする</summary>
+<p class="note">いま開いているテストをファイルにして渡せます。受け取ったファイルは「ファイルを読みこむ」で開けます。</p>
+<div class="row"><button id="expBtn">テストをファイルにする</button><label class="file">ファイルを読みこむ<input type="file" id="impFile" accept=".json,application/json"></label></div>
+<p class="msg" id="ioMsg" role="status"></p>
+</details>
+</section>
+
+<section class="card">
+<h2>問題 <small id="qcount"></small></h2>
+<p class="note">「例文」でほかの例文に変えられます。「直す」で言葉や読みを書きかえられます。↑↓で順番を入れかえます。</p>
+<ol class="qs" id="qs"></ol>
+</section>
+</div>
+</div>
+<p class="foot">この道具は、光村図書とは関係のない個人が作ったものです。単元名と漢字の並びは、光村図書『国語 六』巻末の漢字一覧の順にしています。</p>
+</main>
+
+<script>
+{
+/* 漢字のデータ。学年ごとに [漢字, 問題, 問題…]。【漢字|読み|送りがな】が問題になるところ。
+   1〜5年を足すときは KDATA に "1":[…] などを加える。 */
+const KDATA = {"6": [["胃", "【胃|い】がいたい", "【胃|い】腸の薬を飲む"], ["異", "意見が【異|こと|なる】", "【異|い】常な暑さが続く"], ["遺", "世界【遺|い】産", "【遺|い】伝の研究をする"], ["域", "地【域|いき】の行事", "海【域|いき】の調査を行う"], ["宇", "【宇|う】宙のなぞ", "【宇|う】宙飛行士"], ["映", "湖に山が【映|うつ|る】", "【映|えい】画を見に行く"], ["延", "出発を一日【延|の|ばす】", "試合が【延|えん】長になる"], ["沿", "川に【沿|そ|って】歩く", "【沿|えん】道で旗をふる"], ["恩", "先生のご【恩|おん】", "【恩|おん】人にお礼を言う"], ["我", "【我|わ|が】家の庭", "【我|われ】ながら上手だ"], ["灰", "ストーブの【灰|はい】", "【灰|はい】色の雲が広がる"], ["拡", "写真を【拡|かく】大する", "【拡|かく】声器で知らせる"], ["革", "【革|かわ】のくつをみがく", "生活を改【革|かく】する"], ["閣", "内【閣|かく】が発表した", "天守【閣|かく】に登る"], ["割", "おさらを【割|わ|る】", "クラスの三【割|わり】"], ["株", "木の【株|かぶ】にすわる", "【株|かぶ】分けをする"], ["干", "せんたく物を【干|ほ|す】", "【干|かん】潮の時間"], ["巻", "紙を丸めて【巻|ま|く】", "第一【巻|かん】を読む"], ["看", "【看|かん】護師になりたい", "店の【看|かん】板を読む"], ["簡", "【簡|かん】単な問題をとく", "【簡|かん】潔に話す"], ["危", "道路は【危|あぶ|ない】", "【危|き】険な場所"], ["机", "【机|つくえ】の上を整理する", "【机|つくえ】に向かう"], ["揮", "指【揮|き】者になる", "力を発【揮|き】する"], ["貴", "【貴|き】重な体験をした", "昔の【貴|き】族のくらし"], ["疑", "人を【疑|うたが|う】", "【疑|ぎ】問に思う"], ["吸", "深く息を【吸|す|う】", "【吸|きゅう】水性がよい"], ["供", "仏様に花を【供|そな|える】", "水を【供|きょう】給する"], ["胸", "【胸|むね】に手を当てる", "【胸|きょう】囲をはかる"], ["郷", "故【郷|きょう】に帰る", "【郷|きょう】土の料理を作る"], ["勤", "市役所に【勤|つと|める】", "八時に出【勤|きん】する"], ["筋", "【筋|きん】肉をきたえる", "話の【筋|すじ】をまとめる"], ["系", "太陽【系|けい】のわく星", "理【系|けい】の科目"], ["敬", "お年よりを【敬|うやま|う】", "【敬|けい】語を正しく使う"], ["警", "【警|けい】察官に道を聞く", "大雨の【警|けい】報が出た"], ["劇", "発表会の【劇|げき】", "【劇|げき】場に行く"], ["激", "雨が【激|はげ|しく】ふる", "感【激|げき】して泣く"], ["穴", "地面に【穴|あな】をほる", "落とし【穴|あな】"], ["券", "乗車【券|けん】を買う", "入場【券|けん】をなくした"], ["絹", "【絹|きぬ】の糸でぬう", "【絹|きぬ】のハンカチ"], ["権", "国民の【権|けん】利を守る", "出場【権|けん】を得る"], ["憲", "日本国【憲|けん】法を学ぶ", "【憲|けん】法記念日"], ["源", "川の【源|みなもと】をたどる", "資【源|げん】を大切にする"], ["厳", "【厳|きび|しい】練習", "【厳|げん】重に注意する"], ["己", "自【己|こ】しょうかい", "利【己|こ】的な考え"], ["呼", "友達の名前を【呼|よ|ぶ】", "朝の点【呼|こ】をとる"], ["誤", "計算を【誤|あやま|る】", "【誤|ご】解をとく"], ["后", "皇【后|ごう】様が手をふる"], ["孝", "親【孝|こう】行をしたい"], ["皇", "【皇|こう】居の周りを歩く", "【皇|こう】室の行事"], ["紅", "山が【紅|こう】葉する", "口【紅|べに】をぬる"], ["降", "雪が【降|ふ|る】", "【降|こう】水量が多い"], ["鋼", "【鋼|こう】鉄でできた橋", "鉄【鋼|こう】業の町"], ["刻", "木に名前を【刻|きざ|む】", "集合時【刻|こく】を守る"], ["穀", "【穀|こく】物を育てる", "米や麦などの【穀|こく】類"], ["骨", "魚の【骨|ほね】を取る", "足の【骨|こっ】折が治る"], ["困", "道に迷って【困|こま|る】", "【困|こん】難に立ち向かう"], ["砂", "【砂|すな】場で遊ぶ", "【砂|さ】糖を入れる"], ["座", "いすに【座|すわ|る】", "星【座|ざ】を観察する"], ["済", "宿題が【済|す|む】", "日本の経【済|ざい】を学ぶ"], ["裁", "布を【裁|た|つ】", "【裁|さい】判を見学する"], ["策", "対【策|さく】を考える", "公園を散【策|さく】する"], ["冊", "本を三【冊|さつ】借りる", "別【冊|さつ】の付録がつく"], ["蚕", "【蚕|かいこ】がまゆを作る", "養【蚕|さん】がさかんだ"], ["至", "【至|いた|る】所に花がさく", "今日は冬【至|じ】だ"], ["私", "【私|わたし】の夢はパン屋だ", "【私|し】立の学校に通う"], ["姿", "兄の後ろ【姿|すがた】", "正しい【姿|し】勢で書く"], ["視", "【視|し】力検査を受ける", "安全を重【視|し】する"], ["詞", "歌【詞|し】を覚える", "名【詞|し】に線を引く"], ["誌", "毎月、雑【誌|し】を読む", "学級日【誌|し】を書く"], ["磁", "【磁|じ】石で引きつける", "【磁|じ】気のはたらき"], ["射", "弓で矢を【射|い|る】", "注【射|しゃ】を打つ"], ["捨", "ごみを【捨|す|てる】", "四【捨|しゃ】五入する"], ["尺", "【尺|しゃく】八の音色を聞く", "地図の縮【尺|しゃく】を見る"], ["若", "【若|わか|い】人が多い町", "【若|わか】者が集まる"], ["樹", "【樹|じゅ】木を植える", "果【樹|じゅ】園のりんご"], ["収", "荷物を【収|おさ|める】", "【収|しゅう】入と支出"], ["宗", "世界の【宗|しゅう】教を学ぶ", "仏教の【宗|しゅう】派"], ["就", "仕事に【就|つ|く】", "兄の【就|しゅう】職が決まる"], ["衆", "大【衆|しゅう】に人気の店", "公【衆|しゅう】電話をさがす"], ["従", "ルールに【従|したが|う】", "工場の【従|じゅう】業員"], ["縦", "【縦|たて】に線を引く", "日本を【縦|じゅう】断する"], ["縮", "セーターが【縮|ちぢ|む】", "【縮|しゅく】小コピーをとる"], ["熟", "かきの実が【熟|じゅく|す】", "【熟|じゅく】語の意味"], ["純", "【純|じゅん】金の指輪", "単【純|じゅん】なまちがい"], ["処", "ごみを【処|しょ】理する", "けがの【処|しょ】置をする"], ["署", "消防【署|しょ】を見学する", "【署|しょ】名を集める"], ["諸", "【諸|しょ】国を旅する", "アジア【諸|しょ】国"], ["除", "かれ葉を取り【除|のぞ|く】", "【除|じょ】雪車が走る"], ["承", "【承|しょう】知しました", "計画の【承|しょう】認を得る"], ["将", "【将|しょう】来の夢を語る", "チームの主【将|しょう】"], ["傷", "うでに【傷|きず】がある", "事故で重【傷|しょう】を負う"], ["障", "テレビが故【障|しょう】する", "【障|しょう】害物競走に出る"], ["蒸", "まんじゅうを【蒸|む|す】", "水が【蒸|じょう】発する"], ["針", "時計の【針|はり】が進む", "方【針|しん】を決める"], ["仁", "【仁|じん】愛の心をもつ", "【仁|じん】徳のある王様"], ["垂", "水が【垂|た|れる】", "【垂|すい】直な線を引く"], ["推", "犯人を【推|すい】理する", "原因を【推|すい】測する"], ["寸", "【寸|すん】法をはかる", "一【寸|すん】先も見えない"], ["盛", "お皿に料理を【盛|も|る】", "商業が【盛|さか|ん】な町"], ["聖", "【聖|せい】火をともす", "教会で【聖|せい】書を読む"], ["誠", "【誠|せい】実な人がらだ", "【誠|せい】意をもって話す"], ["舌", "犬が【舌|した】を出す", "【舌|した】の先で味わう"], ["宣", "開会を【宣|せん】言する", "商品を【宣|せん】伝する"], ["専", "【専|せん】門家に聞く", "勉強に【専|せん】念する"], ["泉", "【泉|いずみ】の水を飲む", "家族で温【泉|せん】に行く"], ["洗", "顔を【洗|あら|う】", "【洗|せん】面器に水をはる"], ["染", "布を青く【染|そ|める】", "かぜが感【染|せん】する"], ["銭", "【銭|せん】湯に行く", "小【銭|ぜに】を数える"], ["善", "【善|ぜん】悪を考える", "生活を改【善|ぜん】する"], ["奏", "ピアノを演【奏|そう】する", "合【奏|そう】の練習をする"], ["窓", "【窓|まど】を開ける", "同【窓|そう】会に参加する"], ["創", "会社を【創|そう】立する", "【創|そう】作ダンス"], ["装", "【装|そう】置を動かす", "服【装|そう】を整える"], ["層", "地【層|そう】を調べる", "高【層|そう】ビルが建つ"], ["操", "機械を【操|そう】作する", "ラジオ体【操|そう】をする"], ["蔵", "古い【蔵|くら】を見学する", "冷【蔵|ぞう】庫に入れる"], ["臓", "心【臓|ぞう】の音を聞く", "内【臓|ぞう】のはたらき"], ["存", "データを保【存|ぞん】する", "【存|そん】在を信じる"], ["尊", "意見を【尊|そん】重する", "【尊|そん】敬する人物"], ["退", "一歩後ろに【退|しりぞ|く】", "祖父が【退|たい】院した"], ["宅", "自【宅|たく】で勉強する", "【宅|たく】配便で送る"], ["担", "仕事を分【担|たん】する", "【担|たん】任の先生に話す"], ["探", "落とし物を【探|さが|す】", "森の中を【探|たん】検する"], ["誕", "【誕|たん】生日を祝う", "【誕|たん】生会を開く"], ["段", "階【段|だん】を上る", "【段|だん】落に分ける"], ["暖", "部屋が【暖|あたた|かい】", "温【暖|だん】な気候の町"], ["値", "【値|ね】札を見る", "平均【値|ち】を求める"], ["宙", "【宙|ちゅう】返りをする", "宇【宙|ちゅう】に行きたい"], ["忠", "【忠|ちゅう】実な犬", "友達の【忠|ちゅう】告を聞く"], ["著", "本の【著|ちょ】者に会う", "【著|ちょ】名な画家の作品"], ["庁", "県【庁|ちょう】に行く", "気象【庁|ちょう】が発表した"], ["頂", "山【頂|ちょう】にたどり着く", "おかしを【頂|いただ|く】"], ["腸", "【腸|ちょう】の調子が悪い", "小【腸|ちょう】のはたらき"], ["潮", "【潮|しお】が引く", "満【潮|ちょう】になる"], ["賃", "電車の運【賃|ちん】", "家【賃|ちん】が高い"], ["痛", "頭が【痛|いた|い】", "【痛|つう】快なゴール"], ["敵", "【敵|てき】のゴール", "素【敵|てき】な服を着る"], ["展", "絵の【展|てん】示を見る", "町が発【展|てん】する"], ["討", "計画を検【討|とう】する", "【討|とう】論会を開く"], ["党", "政【党|とう】の代表が話す", "野【党|とう】が反対した"], ["糖", "砂【糖|とう】を加える", "【糖|とう】分をひかえる"], ["届", "手紙が【届|とど|く】", "交番に【届|とど|ける】"], ["難", "【難|むずか|しい】問題をとく", "【難|なん】民を助ける"], ["乳", "牛【乳|にゅう】を飲む", "【乳|にゅう】歯がぬける"], ["認", "まちがいを【認|みと|める】", "安全を確【認|にん】する"], ["納", "税金を【納|おさ|める】", "説明に【納|なっ】得する"], ["脳", "【脳|のう】のはたらき", "頭【脳|のう】を使うゲーム"], ["派", "【派|は】手な色の服", "立【派|ぱ】な家が建つ"], ["拝", "手を合わせて【拝|おが|む】", "手紙を【拝|はい】見する"], ["背", "【背|せ】が高い", "【背|はい】景の絵をかく"], ["肺", "【肺|はい】に空気が入る", "【肺|はい】活量をはかる"], ["俳", "【俳|はい】句を作る", "【俳|はい】優になりたい"], ["班", "【班|はん】ごとに発表する", "【班|はん】長を決める"], ["晩", "【晩|ばん】ご飯を食べる", "朝から【晩|ばん】まで働く"], ["否", "うわさを【否|ひ】定する", "家族の安【否|ぴ】"], ["批", "作品を【批|ひ】評する", "【批|ひ】判を受け止める"], ["秘", "【秘|ひ】密の場所", "神【秘|ぴ】的な景色"], ["俵", "【俵|たわら】に米をつめる", "土【俵|ひょう】に上がる"], ["腹", "【腹|はら】がへる", "山の中【腹|ふく】で休む"], ["奮", "勇気を【奮|ふる|い】起こす", "興【奮|ふん】してねむれない"], ["並", "一列に【並|なら|ぶ】", "【並|へい】行な二本の線"], ["陛", "天皇【陛|へい】下のお言葉"], ["閉", "戸を【閉|し|める】", "【閉|へい】会のあいさつ"], ["片", "【片|かた】手で持つ", "ガラスの破【片|へん】"], ["補", "不足を【補|おぎな|う】", "【補|ほ】欠の選手"], ["暮", "日が【暮|く|れる】", "楽しく【暮|く|らす】"], ["宝", "【宝|たから】物を見つける", "国【宝|ほう】の仏像を見る"], ["訪", "友達の家を【訪|たず|ねる】", "祖母の家を【訪|ほう】問"], ["亡", "【亡|な|き】人をしのぶ", "国外に【亡|ぼう】命する"], ["忘", "宿題を【忘|わす|れる】", "【忘|ぼう】年会を開く"], ["棒", "【棒|ぼう】グラフをかく", "鉄【棒|ぼう】で逆上がり"], ["枚", "紙を一【枚|まい】取る", "画用紙が三【枚|まい】ある"], ["幕", "【幕|まく】が上がる", "【幕|ばく】府が開かれる"], ["密", "人口【密|みつ】度が高い", "【密|みつ】林を進む"], ["盟", "同【盟|めい】を結ぶ", "連【盟|めい】に加入する"], ["模", "【模|も】型を作る", "着物の【模|も】様を見る"], ["訳", "英語を【訳|やく|す】", "言い【訳|わけ】をしない"], ["郵", "【郵|ゆう】便局に行く", "書類を【郵|ゆう】送する"], ["優", "【優|やさ|しい】言葉", "大会で【優|ゆう】勝する"], ["預", "お金を【預|あず|ける】", "毎月【預|よ】金をする"], ["幼", "【幼|おさな|い】弟", "【幼|よう】児が公園で遊ぶ"], ["欲", "新しい本が【欲|ほ|しい】", "食【欲|よく】がある"], ["翌", "【翌|よく】日に出発する", "【翌|よく】朝早く起きる"], ["乱", "列が【乱|みだ|れる】", "【乱|らん】暴な言葉"], ["卵", "【卵|たまご】焼きを作る", "メダカの産【卵|らん】"], ["覧", "一【覧|らん】表を見る", "回【覧|らん】板を回す"], ["裏", "紙の【裏|うら】に書く", "用紙の【裏|り】面を見る"], ["律", "法【律|りつ】を守る", "規【律|りつ】正しい生活"], ["臨", "【臨|りん】時ニュース", "【臨|りん】海学校に行く"], ["朗", "詩を【朗|ろう】読する", "【朗|ろう】報を待つ"], ["論", "【論|ろん】文を書く", "結【論|ろん】を出す"]]};
+/* 教科書の単元。学年ごとに [{name:単元名, kanji:その単元の新出漢字}…]。
+   まだない学年は、配当表の順にそのまま並べる。 */
+const KUNITS = {"6": [{"name": "帰り道（p.25-36）", "kanji": "視砂腹段並降認洗異純射背捨舌乱"}, {"name": "公共図書館を活用しよう（p.41-43）", "kanji": "域誌映拡展蔵訪"}, {"name": "漢字の形と音・意味（p.44-45）", "kanji": "我承蒸処就臨従恩裁律脳臓腸肺胃"}, {"name": "笑うから楽しい／時計の時間と心の時間（p.53-63）", "kanji": "私密呼吸存刻激簡机難疑"}, {"name": "文の組み立て（p.67）", "kanji": "券障派警署銭勤諸供収納枚染宣"}, {"name": "たのしみは（p.68-70）", "kanji": "暮探座"}, {"name": "天地の文（p.73）", "kanji": "幼"}, {"name": "デジタル機器と私たち（p.77-80）", "kanji": "著権尊庁"}, {"name": "私と本／星空を届けたい（p.86-97）", "kanji": "装届沿冊宇宙俳誤幕晩模窓延論"}, {"name": "せんねん　まんねん／名づけられた葉（p.100）", "kanji": "樹"}, {"name": "インターネットでニュースを読もう（p.105-106）", "kanji": "覧値源退厳優推貴"}, {"name": "文章を推敲しよう（p.109）", "kanji": "策"}, {"name": "やまなし／イーハトーヴの夢（p.114-130）", "kanji": "縮棒熟尺寸揮痛批傷若閉遺翌"}, {"name": "熟語の成り立ち（p.136-137）", "kanji": "縦頂忠誠敵蚕己除仁泉裏系盟欲株"}, {"name": "みんなで楽しく過ごすために（p.141-147）", "kanji": "善班危割否至宅糖紅"}, {"name": "話し言葉と書き言葉（p.148）", "kanji": "卵乳創"}, {"name": "古典芸能の世界／狂言「柿山伏」を楽しもう（p.150-154）", "kanji": "奏誕困看"}, {"name": "『鳥獣戯画』を読む／発見、日本文化のみりょく（p.156-168）", "kanji": "筋盛骨巻宝郷敬"}, {"name": "カンジー博士の漢字学習の秘伝（p.170-171）", "kanji": "秘聖絹拝鋼亡干衆郵賃孝預穀俵"}, {"name": "ぼくのブック・ウーマン（p.174-179）", "kanji": "訳忘暖"}, {"name": "おすすめパンフレットを作ろう（p.192）", "kanji": "詞"}, {"name": "詩を朗読してしょうかいしよう（p.196）", "kanji": "朗"}, {"name": "知ってほしい、この名言（p.198）", "kanji": "胸"}, {"name": "日本の文字文化（p.200）", "kanji": "片"}, {"name": "「考える」とは（p.206）", "kanji": "劇将"}, {"name": "使える言葉にするために（p.216）", "kanji": "皇后陛憲党閣革宗垂層磁"}, {"name": "大切にしたい言葉（p.222-225）", "kanji": "操補担姿"}, {"name": "今、私は、ぼくは（p.228）", "kanji": "討専"}, {"name": "海の命（p.232-243）", "kanji": "潮針穴灰奮済"}]};
+const KUSRC = {"6": "並び順：光村図書『国語 六』巻末の漢字一覧の順"};
+const GRADES = [1,2,3,4,5,6];
+const KDAT = {};
+for (const g of Object.keys(KDATA)) for (const r of KDATA[g]) KDAT[r[0]] = r.slice(1);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAT = /【([^|】]+)\|([^|】]+)(?:\|([^】]*))?】/;
+const kn = n => { const d='〇一二三四五六七八九'; if (n<10) return d[n]; const t=Math.floor(n/10), o=n%10; return (t>1?d[t]:'')+'十'+(o?d[o]:''); };
+/* 紙：rows 段 × per 問 */
+const PAPER = {
+  50:{w:364,h:257,name:'B4（JIS）横',rows:5,per:10,pt:2},
+  25:{w:210,h:297,name:'A4縦',rows:5,per:5,pt:4},
+  10:{w:297,h:210,name:'A4横',rows:2,per:5,pt:10}
+};
+const blank = () => Array(50).fill('');
+let state = { order:'book', count:50, mode:'kaki', okRow:true, hojo:true, ura:true, title:'', grade:6, slots:blank(), curId:'', curName:'' };
+let mylist = '';
+let kview = 'unit';
+let editing = -1, view = 'test', myEdit = false;
+
+function parse(s) {
+  const m = s && s.match(PAT);
+  if (!m) return null;
+  return { pre:s.slice(0,m.index), k:m[1], yomi:m[2], okuri:m[3]||'', post:s.slice(m.index+m[0].length) };
+}
+const kanjiOf = s => { const p = parse(s); return p ? p.k : ''; };
+const P = () => PAPER[state.count];
+/* その番号の問題が「送りがなの段」かどうか */
+const inOkRow = i => state.mode === 'kaki' && state.okRow && i >= state.count - P().per;
+const isOk = (i, p) => inOkRow(i) && p && p.okuri;
+
+/* ---------- 紙面 ---------- */
+function defTitle() { return '漢字' + state.count + '問プリント'; }
+/* 縦書きの題の中の数字は、横に並べて1マスに入れる */
+const tcy = s => s.replace(/[0-9０-９]{1,3}/g, d => '<span class="tcy">' + d + '</span>');
+const f = v => v.toFixed(2) + 'mm';
+function gl(str, F) { return str ? '<div class="g" style="font-size:'+f(F)+';width:'+f(F)+';line-height:'+f(F)+'">' + esc(str) + '</div>' : ''; }
+/* 線を引いた言葉と、左がわの書くところ */
+function zone(text, h, w, ans, F, before, Z, cap) {
+  /* 下にはみ出すときは上にずらす */
+  const top = Math.max(-before, Math.min(0, Z.avail - before - h));
+  return '<div class="zn" style="width:'+f(w)+';height:'+f(h)+';top:'+f(top)+'">' + (ans ? '<span class="an" style="font-size:'+f(Math.min(F*1.05, w*0.8, cap || 99))+';letter-spacing:'+f(F*0.25)+';padding-top:'+f(F*0.25)+'">' + esc(text) + '</span>' : '') + '</div>';
+}
+function qInner(i, p, ans, Z) {
+  if (!p) return '';
+  const F = Z.F;
+  if (state.mode === 'yomi') {
+    const h = Math.min(Z.avail - 0.5, Math.max(F*1.6, p.yomi.length*Z.ZY + 6));
+    return gl(p.pre, F) + '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(p.k) + '</i>' + zone(p.yomi, h, Z.ZW, ans, Z.ZY, p.pre.length*F, Z) + '</div>' + gl(p.okuri + p.post, F);
+  }
+  if (isOk(i, p)) {
+    const word = p.yomi + p.okuri, n = 1 + p.okuri.length;
+    const h = Math.min(Z.avail - 0.5, Math.max(word.length*F + 2, n*Z.ZK + 7));
+    return gl(p.pre, F) + '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(word) + '</i>' + zone(p.k + p.okuri, h, Z.ZW, ans, Z.ZK, p.pre.length*F, Z, Z.S*0.64) + '</div>' + gl(p.post, F);
+  }
+  const S = Z.S;
+  let fs = Z.Y; if (p.yomi.length*fs > S*0.98) fs = S*0.98/p.yomi.length;
+  const box = '<div class="bx" style="width:'+f(S)+';height:'+f(S)+';margin:'+f(0.2*F)+' 0"><div class="c" style="height:'+f(S)+'">' + (ans ? '<svg class="ak" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="70">' + esc(p.k) + '</text></svg>' : '') + '</div><div class="yo" style="font-size:'+f(fs)+';width:'+f(Z.Y*1.15)+'">' + esc(p.yomi) + '</div></div>';
+  return gl(p.pre, F) + box + gl(p.okuri + p.post, F);
+}
+/* 1問の長さ：[文字の数, 文字でない部分の長さ(mm)] */
+function qLen(i, p, Z) {
+  if (!p) return [0,0];
+  if (state.mode === 'yomi') return [p.pre.length + 1 + p.okuri.length + p.post.length, 0];
+  if (isOk(i, p)) return [p.pre.length + p.yomi.length + p.okuri.length + p.post.length, 0];
+  return [p.pre.length + p.okuri.length + p.post.length, Z.S + 0.4*Z.F];
+}
+function insText() {
+  if (state.mode === 'yomi') return '――線の漢字の読みがなを書きましょう。';
+  const anyOk = state.okRow && state.slots.slice(state.count - P().per, state.count).some(s => { const p = parse(s); return p && p.okuri; });
+  return anyOk ? '□に漢字を、――線の言葉は漢字と送りがなで書きましょう。' : '□に漢字を書きましょう。';
+}
+/* 段ごとの番号の色（うすい地・こい線。白黒でも読める） */
+const RC = [['#fde3e1','#c0504d'],['#fdebd3','#c87f2a'],['#e4f1dc','#5b8c3e'],['#dfeaf7','#3f6ea5'],['#ece3f4','#7a5aa0']];
+const TAB = () => '<div class="tab">めざせ100点</div>';
+/* 自作の小さな絵：えんぴつと星 */
+const DECO = '<div class="deco"><svg viewBox="0 0 46 12" aria-hidden="true"><rect x="0.6" y="3.4" width="3" height="5.2" rx="0.8" fill="#f2a5a8" stroke="#333" stroke-width=".6"/><rect x="3.6" y="3.4" width="20" height="5.2" fill="#f7cf5c" stroke="#333" stroke-width=".6"/><line x1="3.6" y1="6" x2="23.6" y2="6" stroke="#d9a92e" stroke-width=".5"/><polygon points="23.6,3.4 30.4,6 23.6,8.6" fill="#f6dfba" stroke="#333" stroke-width=".6"/><polygon points="28.4,5.2 30.4,6 28.4,6.8" fill="#333"/><polygon points="39,1.2 40.4,4.4 43.8,4.6 41.2,6.8 42,10.2 39,8.4 36,10.2 36.8,6.8 34.2,4.6 37.6,4.4" fill="#ffd95a" stroke="#333" stroke-width=".6" stroke-linejoin="round"/></svg>さいごまで、ていねいに書こう</div>';
+function sheetHTML(kind) {
+  const Pp = P(), n = state.count, rows = Pp.rows, per = Pp.per;
+  const hojo = state.hojo ? ' hojo' : '';
+  const ttl = tcy(esc(state.title.trim() || defTitle()));
+  if (kind === 'ura') {
+    const cell = 16, cols = Math.floor((Pp.w - 16 - 2 - 13) / cell), rws = Math.floor((Pp.h - 16) / cell);
+    let cells = ''; for (let i=0;i<cols*rws;i++) cells += '<div></div>';
+    return '<div class="sheet ura'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm"><div class="uh v" style="font-size:5.5mm">まちがえた漢字を練習しよう</div><div class="ug" style="grid-template-columns:repeat('+cols+','+cell+'mm);grid-template-rows:repeat('+rws+','+cell+'mm)">'+cells+'</div>' + DECO.replace('さいごまで、ていねいに書こう','一字ずつ、ていねいに') + '</div>';
+  }
+  const ans = kind === 'ans';
+  const hdW = Pp.w > 300 ? 27 : 24, insW = 8;
+  const colW = (Pp.w - 16 - hdW - insW - 4) / per;
+  const rowH = (Pp.h - 16 - 2) / rows;
+  const noD = Math.min(5, colW*0.2);
+  const avail = rowH - noD - 1.4 - 1.2 - 2;
+  const Z = { S: Math.min(12, colW*0.42), Y: 2.9, ZW: Math.min(state.mode === 'yomi' ? 10 : 12.5, colW*0.42), ZY: 4.8, ZK: 11, avail };
+  Z.F = 5.2;
+  const ps = state.slots.slice(0,n).map(parse);
+  ps.forEach((p,i) => { const [c, m] = qLen(i, p, Z); if (c) Z.F = Math.min(Z.F, (avail - m) / c); });
+  if (Z.F < 3.7) { /* 文字が小さくなりすぎるときは□を小さくする */
+    Z.F = 3.7;
+    ps.forEach((p,i) => { if (!p || state.mode==='yomi' || isOk(i,p)) return; const [c] = qLen(i,p,Z); Z.S = Math.max(8, Math.min(Z.S, avail - c*Z.F - 0.4*Z.F)); });
+    ps.forEach((p,i) => { const [c, m] = qLen(i, p, Z); if (c) Z.F = Math.min(Z.F, (avail - m) / c); });
+  }
+  let h = '<div class="sheet'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm">';
+  h += '<div class="hd" style="width:'+hdW+'mm"><div class="tt"><div class="v" style="font-size:'+(Pp.w>300?7:6.2)+'mm">'+ttl+(ans?'<span class="a">（答え）</span>':'')+'</div></div>';
+  h += '<div class="dt" style="height:'+(Pp.h>250?36:30)+'mm"><div class="v" style="font-size:4.2mm">　　月</div><div class="v" style="font-size:4.2mm">　　日</div></div>';
+  h += '<div class="lb">名前</div><div class="nmb" style="flex:1"></div>';
+  h += '<div class="lb"'+(Pp.pt>=10?' style="font-size:2.7mm"':'')+'>点数（1問'+Pp.pt+'点）</div><div class="ten" style="height:14mm"><span>／</span>100</div></div>';
+  h += '<div class="ins" style="width:'+insW+'mm"><div class="v" style="font-size:3.8mm">'+esc(insText()).replace('□','<span class="ibx"></span>')+'</div></div>';
+  h += '<div class="rows">';
+  for (let r=0;r<rows;r++) {
+    h += '<div class="qrow">';
+    for (let c=0;c<per;c++) {
+      const i = r*per + c;
+      h += '<div class="q"><div class="no" style="width:'+f(noD)+';height:'+f(noD)+';font-size:'+f(noD*0.56)+';background:'+RC[r % RC.length][0]+';border-color:'+RC[r % RC.length][1]+'">'+(i+1)+'</div><div class="tx" style="'+((state.mode==='yomi'||isOk(i,ps[i])) ? 'padding-left:'+f(Z.ZW+2) : 'padding-right:'+f(Z.Y*1.15+1))+'">'+qInner(i, ps[i], ans, Z)+'</div></div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>' + TAB() + DECO + '</div>';
+  return h;
+}
+
+/* 答えの字を、十字線の交わるところにぴったり合わせる（字体ごとのずれを測って直す） */
+const AKFIX = function(root) {
+  try {
+    const cv = document.createElement('canvas').getContext('2d');
+    root.querySelectorAll('svg.ak text').forEach(t => {
+      if (t.dataset.fx) return;
+      const cs = getComputedStyle(t);
+      cv.font = 'bold 70px ' + cs.fontFamily;
+      const m = cv.measureText(t.textContent);
+      if (!m || m.actualBoundingBoxAscent === undefined) return;
+      const L = m.actualBoundingBoxLeft, R = m.actualBoundingBoxRight, A = m.actualBoundingBoxAscent, D = m.actualBoundingBoxDescent;
+      if (!(R + L > 5 && A + D > 5)) return;
+      t.setAttribute('text-anchor', 'start'); t.removeAttribute('dominant-baseline');
+      t.setAttribute('x', (50 - (R - L) / 2).toFixed(2));
+      t.setAttribute('y', (50 + (A - D) / 2).toFixed(2));
+      t.dataset.fx = '1';
+    });
+  } catch(e) {}
+};
+/* ---------- 画面 ---------- */
+function hasUnits() { const u = KUNITS[state.grade]; return Array.isArray(u) && u.length > 0; }
+function gradeUnits() {
+  if (kview === 'list') return null;
+  const u = KUNITS[state.grade];
+  return Array.isArray(u) && u.length ? u : null;
+}
+function gradeList() {
+  const u = hasUnits() ? KUNITS[state.grade] : null;
+  if (u) return u.flatMap(x => [...x.kanji]).filter(k => KDAT[k]);
+  return (KDATA[state.grade] || []).map(r => r[0]);
+}
+function renderGrade() {
+  $('grade').innerHTML = GRADES.map(g => KDATA[g] ? '<option value="'+g+'"'+(g==state.grade?' selected':'')+'>'+g+'年（'+KDATA[g].length+'字）</option>' : '<option disabled>'+g+'年（これから入れます）</option>').join('');
+}
+function renderKanji() {
+  const used = new Set(state.slots.slice(0,state.count).map(kanjiOf));
+  const my = new Set(mylist);
+  const cls = 'kgrid' + (myEdit ? ' edit' : '');
+  const btns = ks => ks.map(k => '<button data-k="'+esc(k)+'" class="'+(used.has(k)?'in ':'')+(my.has(k)?'my':'')+'" aria-pressed="'+used.has(k)+'">'+esc(k)+'</button>').join('');
+  const u = gradeUnits();
+  $('kviewRow').hidden = !hasUnits();
+  for (const r of document.querySelectorAll('input[name=kview]')) r.checked = (r.value === kview);
+  $('usrc').hidden = !(u && KUSRC[state.grade]);
+  $('usrc').textContent = u && KUSRC[state.grade] ? KUSRC[state.grade] : '';
+  if (!u) { $('kgrid').className = cls; $('kgrid').innerHTML = btns((KDATA[state.grade] || []).map(r => r[0])); }
+  else {
+    $('kgrid').className = 'units';
+    $('kgrid').innerHTML = u.map((x, i) => {
+      const ks = [...x.kanji].filter(k => KDAT[k]);
+      const all = myEdit ? ks.every(k => my.has(k)) : ks.every(k => used.has(k));
+      const lab = myEdit ? (all ? 'マイリストから外す' : 'マイリストに入れる') : (all ? 'この単元をけす' : 'この単元を入れる');
+      return '<div class="unit"><h3>'+esc(x.name)+'<span class="uc">'+ks.length+'字</span><button data-u="'+i+'">'+lab+'</button></h3><div class="'+cls+'">'+btns(ks)+'</div></div>';
+    }).join('');
+  }
+  $('myBtns').hidden = !myEdit;
+}
+function qText(i, s) {
+  const p = parse(s);
+  if (!p) return '<span class="em">（あき）</span>';
+  if (isOk(i, p)) return esc(p.pre)+'<b>'+esc(p.yomi+p.okuri)+'</b>'+esc(p.post)+' <span class="em">（'+esc(p.k+p.okuri)+'）</span>';
+  return esc(p.pre)+'<b>'+esc(p.k)+'</b>'+esc(p.okuri)+esc(p.post)+' <span class="em">（'+esc(p.yomi)+'）</span>' + (inOkRow(i) ? '<span class="tag">送りがなのない漢字</span>' : '');
+}
+function renderQs() {
+  const n = state.count, per = P().per;
+  $('qcount').textContent = state.slots.slice(0,n).filter(Boolean).length + '／' + n + '問';
+  let h = '';
+  for (let i=0;i<n;i++) {
+    if (i % per === 0) h += '<li class="rowhead">' + (i/per+1) + '段目' + (inOkRow(i) ? '（送りがなもいっしょに書く問題）' : '') + '</li>';
+    const s = state.slots[i], p = parse(s);
+    const alts = p && KDAT[p.k] ? KDAT[p.k].length : 0;
+    h += '<li><div class="qline"><span class="qn">'+(i+1)+'</span><span class="qt">'+qText(i, s)+'</span><span class="qb">'
+      + '<button data-a="alt" data-i="'+i+'"'+(alts>1?'':' disabled')+' aria-label="'+(i+1)+'番の例文を変える">例文</button>'
+      + '<button data-a="edit" data-i="'+i+'" aria-label="'+(i+1)+'番を直す">直す</button>'
+      + '<button data-a="up" data-i="'+i+'"'+(i?'':' disabled')+' aria-label="'+(i+1)+'番を上へ">↑</button>'
+      + '<button data-a="down" data-i="'+i+'"'+(i<n-1?'':' disabled')+' aria-label="'+(i+1)+'番を下へ">↓</button>'
+      + '<button data-a="del" data-i="'+i+'"'+(s?'':' disabled')+' aria-label="'+(i+1)+'番をけす">×</button></span></div>';
+    if (editing === i) {
+      const t = p ? p.pre+'【'+p.k+'】'+p.okuri+p.post : '';
+      h += '<div class="ed"><div><label for="edS">言葉（問題にする漢字を【 】でかこむ）</label><input type="text" id="edS" value="'+esc(t)+'" placeholder="例：意見が【異】なる"></div>'
+        + '<div class="two"><div><label for="edY">【 】の漢字の読み</label><input type="text" id="edY" value="'+esc(p?p.yomi:'')+'" placeholder="例：こと"></div>'
+        + '<div><label for="edO">送りがな（あれば）</label><input type="text" id="edO" value="'+esc(p?p.okuri:'')+'" placeholder="例：なる"></div></div>'
+        + '<div class="row" style="margin:0"><button class="main" data-a="edok" data-i="'+i+'">決める</button><button data-a="edno">やめる</button>'+(p&&KDAT[p.k]?'<button data-a="edrst" data-i="'+i+'">もとの例文にもどす</button>':'')+'<span class="err" id="edErr"></span></div></div>';
+    }
+    h += '</li>';
+  }
+  $('qs').innerHTML = h;
+}
+function renderPaper() {
+  const Pp = P();
+  $('paper').textContent = state.count + '問は ' + Pp.name + ' の紙に、' + Pp.rows + '段×' + Pp.per + '問で印刷します。';
+  $('paper2').textContent = Pp.name;
+}
+function renderPreview() {
+  const Pp = P();
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  const pv = $('pv'), w = $('pvw');
+  w.innerHTML = sheetHTML(view);
+  AKFIX(w); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { w.querySelectorAll('svg.ak text').forEach(x => delete x.dataset.fx); AKFIX(w); });
+  const pxw = Pp.w * 96/25.4, pxh = Pp.h * 96/25.4;
+  let sc = pv.clientWidth / pxw;
+  if (Pp.h > Pp.w) { sc = Math.min(sc, 720 / pxh); }
+  w.style.transform = 'scale(' + sc + ')';
+  w.style.left = Math.max(0, (pv.clientWidth - pxw*sc) / 2) + 'px';
+  pv.style.height = (pxh*sc) + 'px';
+}
+function renderCur() {
+  $('cur').textContent = state.curId ? 'いま開いているテスト：「' + state.curName + '」' : 'まだ保存していない新しいテストです。';
+}
+function renderAll() {
+  document.querySelectorAll('input[name=cnt]').forEach(r => r.checked = +r.value === state.count);
+  document.querySelectorAll('input[name=mode]').forEach(r => r.checked = r.value === state.mode);
+  $('okRow').checked = state.okRow; $('hojo').checked = state.hojo; $('ura').checked = state.ura;
+  $('okRow').disabled = state.mode !== 'kaki';
+  if ($('title') !== document.activeElement) $('title').value = state.title;
+  if ($('saveName') !== document.activeElement) $('saveName').value = state.curName;
+  renderGrade(); renderOrder(); renderKanji(); renderQs(); renderPaper(); renderPreview(); renderCur(); renderSaved();
+}
+function fixOkRow() {
+  if (state.mode !== 'kaki' || !state.okRow) return;
+  for (let i = state.count - P().per; i < state.count; i++) {
+    const p = parse(state.slots[i]); if (!p || p.okuri || !KDAT[p.k]) continue;
+    const alt = KDAT[p.k].find(s => parse(s).okuri && !state.slots.includes(s)); if (alt) state.slots[i] = alt;
+  }
+}
+function rankOf(k) {
+  const u = KUNITS[state.grade];
+  const list = Array.isArray(u) && u.length ? u.map(x => x.kanji).join('') : (KDATA[state.grade] || []).map(r => r[0]).join('');
+  const r = list.indexOf(k);
+  return r < 0 ? -1 : r;
+}
+/* 送りがなの段と、ほかの段とで、それぞれの中を並べる。あきは段のうしろへ。 */
+function applyOrder(how) {
+  const n = state.count, A = [], B = [];
+  for (let i = 0; i < n; i++) (inOkRow(i) ? B : A).push(i);
+  for (const g of [A, B]) {
+    const items = g.map(i => state.slots[i]).filter(Boolean);
+    if (how === 'rand') shuffle(items);
+    else {
+      const pos = [], known = [];
+      items.forEach((s, j) => { const r = rankOf(kanjiOf(s)); if (r >= 0) { pos.push(j); known.push([r, s]); } });
+      known.sort((x, y) => x[0] - y[0]);
+      pos.forEach((j, m) => { items[j] = known[m][1]; });
+    }
+    g.forEach((i, j) => { state.slots[i] = items[j] || ''; });
+  }
+}
+function renderOrder() {
+  for (const r of document.querySelectorAll('input[name=qorder]')) r.checked = (r.value === state.order);
+  $('reShuf').hidden = state.order !== 'rand';
+  $('ordNote').textContent = state.order === 'book' ? '選んだ漢字を、教科書に出てくる順にならべます。'
+    : state.order === 'rand' ? '選んだ漢字をまぜてならべます。「もう一度まぜる」で、同じ漢字のまま並びだけ変えられます。'
+    : 'いまは、入れた順（動かした順）のままです。上で順番を選ぶと、その順にならべかえます。';
+}
+function changed() { editing = -1; if (state.order === 'book') applyOrder('book'); renderOrder(); renderKanji(); renderQs(); renderPreview(); snap(); }
+
+/* ---------- 漢字を入れる ---------- */
+const shuffle = a => { for (let i=a.length-1;i>0;i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const hasOk = k => (KDAT[k]||[]).some(s => { const p = parse(s); return p && p.okuri; });
+function sentenceFor(k, i, rnd) {
+  const list = KDAT[k]; if (!list) return '';
+  const usedS = new Set(state.slots.slice(0,state.count));
+  let pool = list.filter(s => !usedS.has(s)); if (!pool.length) pool = list;
+  const want = inOkRow(i);
+  const okp = pool.filter(s => parse(s).okuri), nok = pool.filter(s => !parse(s).okuri);
+  /* 送りがなの段には送りがなのある問題を、ほかの段にはなるべく□の問題を */
+  const use = want ? (okp.length ? okp : pool) : (nok.length ? nok : pool);
+  return rnd ? use[Math.floor(Math.random()*use.length)] : use[0];
+}
+function addKanji(k) {
+  const n = state.count;
+  let i = -1;
+  if (hasOk(k)) for (let j = n - P().per; j < n; j++) if (inOkRow(j) && !state.slots[j]) { i = j; break; }
+  if (i < 0) i = state.slots.slice(0, n).findIndex((s, j) => !s && !inOkRow(j));
+  if (i < 0) i = state.slots.slice(0, n).indexOf('');
+  if (i < 0) return false;
+  state.slots[i] = sentenceFor(k, i, false);
+  if (state.order === 'rand') {
+    const g = []; for (let j = 0; j < n; j++) if (inOkRow(j) === inOkRow(i) && state.slots[j]) g.push(j);
+    const j = g[Math.floor(Math.random() * g.length)];
+    if (j !== i) [state.slots[i], state.slots[j]] = [state.slots[j], state.slots[i]];
+  }
+  return true;
+}
+function fillRandom(fromMy) {
+  if (fromMy && !mylist.length) { kmsg('マイリストがまだありません。下の「マイリストを直す」で漢字を入れてください。'); return; }
+  const used = new Set(state.slots.slice(0,state.count).map(kanjiOf));
+  let pool = shuffle((fromMy ? [...mylist].filter(k => KDAT[k]) : gradeList()).filter(k => !used.has(k)));
+  const take = (wantOk) => { let j = pool.findIndex(k => wantOk ? hasOk(k) : !hasOk(k)); if (j < 0) j = 0; return pool.length ? pool.splice(j,1)[0] : null; };
+  let short = 0;
+  for (let i=state.count-1;i>=0;i--) {   /* 送りがなの段から先にうめる */
+    if (state.slots[i]) continue;
+    const k = take(inOkRow(i)); if (!k) { short++; continue; }
+    state.slots[i] = sentenceFor(k, i, true);
+  }
+  changed();
+  if (short) kmsg('漢字が足りず、' + short + '問があいたままです。');
+}
+function kmsg(t) { $('kmsg').textContent = t; setTimeout(() => { if ($('kmsg').textContent === t) $('kmsg').textContent = ''; }, 8000); }
+
+/* ---------- 印刷するファイル ---------- */
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function fileHTML(kind) {
+  const Pp = P();
+  const pages = kind === 'ans' ? [sheetHTML('ans')] : [sheetHTML('test')].concat(state.ura ? [sheetHTML('ura')] : []);
+  const ttl = esc((state.title.trim() || defTitle()) + (kind === 'ans' ? '（答え）' : ''));
+  return '<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>'+ttl+'</title>'
+    + '<style>'+$('sheetcss').textContent+'@page{size:'+Pp.w+'mm '+Pp.h+'mm;margin:0}html,body{margin:0;background:#ece8df}'
+    + '.sheet{margin:0 auto 8mm;break-after:page}.sheet:last-child{break-after:auto}'
+    + '.bar{font:15px/1.7 "BIZ UDPGothic","Yu Gothic",sans-serif;padding:12px 18px;background:#fff;border-bottom:1px solid #ccc;margin-bottom:8mm}.bar button{font:inherit;font-weight:bold;padding:8px 22px;margin-right:14px;border-radius:20px;border:1px solid #2d5078;background:#2d5078;color:#fff;cursor:pointer}'
+    + '@media print{.bar{display:none}html,body{background:#fff}.sheet{margin:0}}</style></head><body>'
+    + '<div class="bar"><button onclick="window.print()">印刷する</button>用紙は '+Pp.name+'、倍率は100%（実際のサイズ）、余白は「なし」にしてください。'+(kind!=='ans'&&state.ura?'1まい目がテスト、2まい目がうらの練習わくです。':'')+'</div>'
+    + pages.join('') + '<script>var AKFIX=' + AKFIX.toString() + ';AKFIX(document);if(document.fonts)document.fonts.ready.then(function(){document.querySelectorAll("svg.ak text").forEach(function(x){delete x.dataset.fx});AKFIX(document);});<\/script></body></html>';
+}
+function blobOf(data, name) { return new Blob([data], { type: /\.json$/.test(name) ? 'application/json' : 'text/html;charset=utf-8' }); }
+async function saveFile(name, data, msgEl, okText) {
+  try {
+    const u = URL.createObjectURL(blobOf(data, name));
+    const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    msgEl.textContent = okText;
+  } catch(e) { msgEl.textContent = 'ファイルを保存できませんでした。もう一度おしてください。'; }
+}
+function safeName(s) { return s.replace(/[\\/:*?"<>|]/g, '').slice(0, 60); }
+async function download(kind) {
+  const filled = state.slots.slice(0,state.count).filter(Boolean).length;
+  if (!filled) { $('dlMsg').textContent = '先に漢字を選んでください。'; return; }
+  const name = safeName(state.title.trim() || state.curName || defTitle()) + (kind==='ans'?'_答え':'') + '_' + today() + '.html';
+  const left = filled < state.count ? '（' + (state.count-filled) + '問があいたままです）' : '';
+  const html = fileHTML(kind);
+  const u = URL.createObjectURL(blobOf(html, name));
+  const w = window.open(u, '_blank');
+  setTimeout(() => URL.revokeObjectURL(u), 120000);
+  if (w) { $('dlMsg').textContent = '印刷の画面をべつのタブで開きました。「印刷する」をおしてください。' + left; return; }
+  await saveFile(name, html, $('dlMsg'), 'タブが開けなかったので、「' + name + '」を保存しました。開いて「印刷する」をおしてください。' + left);
+}
+
+/* ---------- 保存（このブラウザの中だけに残す） ---------- */
+let db = null, savedList = [], storeReady = false;
+const LS = 'kanji-test-public-v1';
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e) { return {}; } };
+const lsSet = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e) {} };
+const rec = () => ({ name: state.curName, savedAt: new Date().toISOString(), cfg: { order:state.order, count:state.count, mode:state.mode, okRow:state.okRow, hojo:state.hojo, ura:state.ura, title:state.title }, slots: state.slots.slice(0, state.count) });
+function loadRec(t) {
+  const c = t.cfg || {};
+  state.count = PAPER[c.count] ? c.count : 50; state.mode = c.mode === 'yomi' ? 'yomi' : 'kaki';
+  state.okRow = c.okRow !== false; state.hojo = c.hojo !== false; state.ura = c.ura !== false;
+  state.title = typeof c.title === 'string' ? c.title : '';
+  state.order = (c.order === 'book' || c.order === 'rand') ? c.order : '';
+  state.slots = blank(); (t.slots || []).forEach((s, j) => { if (j < 50 && typeof s === 'string' && (s === '' || PAT.test(s))) state.slots[j] = s; });
+}
+async function initStore() {
+  db = null;
+  try {
+    if (db) {
+      const s = await db.doc('kt_settings/mylist').get();
+      if (s.exists) mylist = String(s.data().kanji || '');
+      try { const v = await db.doc('kt_settings/view').get(); if (v.exists && (v.data().kview === 'list' || v.data().kview === 'unit')) kview = v.data().kview; } catch(e) {}
+      const q = await db.collection('kt_tests').get();
+      savedList = q.docs.map(d => Object.assign({}, d.data(), { id:d.id }));
+    } else { const o = lsGet(); mylist = o.mylist || ''; savedList = o.tests || []; if (o.kview === 'list' || o.kview === 'unit') kview = o.kview; }
+  } catch(e) { $('saveMsg').textContent = '保存したテストを読みこめませんでした。少し待ってから、ページを開き直してください。'; }
+  savedList.sort((a,b) => String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  storeReady = true; renderKanji(); renderSaved();
+}
+async function putTest(id, r) {
+  if (db) await db.doc('kt_tests/' + id).set(r);
+  const item = Object.assign({}, r, { id }), j = savedList.findIndex(t => t.id === id);
+  if (j >= 0) savedList[j] = item; else savedList.unshift(item);
+  if (!db) { const o = lsGet(); o.tests = savedList; lsSet(o); }
+}
+async function delTest(id) {
+  if (db) await db.doc('kt_tests/' + id).delete();
+  savedList = savedList.filter(t => t.id !== id);
+  if (!db) { const o = lsGet(); o.tests = savedList; lsSet(o); }
+}
+async function doSave(asNew) {
+  if (!storeReady) { $('saveMsg').textContent = '読みこみ中です。少し待ってからおしてください。'; return; }
+  const nm = $('saveName').value.trim() || state.title.trim() || (defTitle() + '（' + today() + '）');
+  const id = (!asNew && state.curId) ? state.curId : 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  state.curName = nm;
+  try {
+    await putTest(id, rec());
+    state.curId = id; snap();
+    $('saveMsg').textContent = '「' + nm + '」を保存しました。';
+    renderCur(); renderSaved();
+  } catch(e) { $('saveMsg').textContent = '保存できませんでした。もう一度おしてください。'; }
+}
+let arm = '';
+function renderSaved() {
+  if (!storeReady) { $('saved').innerHTML = '<li><span class="note">読みこみ中…</span></li>'; return; }
+  $('saved').innerHTML = savedList.length ? savedList.map((t,i) => {
+    const d = String(t.savedAt||''); const ds = d.slice(0,10) + (d.length > 15 ? ' ' + new Date(d).toTimeString().slice(0,5) : '');
+    return '<li class="'+(t.id===state.curId?'on':'')+'"><span class="nm">'+esc(t.name||'（名前なし）')+' <small>'+esc(ds)+'・'+esc(t.cfg?t.cfg.count:'')+'問'+(t.cfg&&t.cfg.mode==='yomi'?'・読み':'')+'</small></span>'
+      + '<button data-s="open" data-i="'+i+'">開く</button><button data-s="ren" data-i="'+i+'">名前を変える</button><button data-s="dup" data-i="'+i+'">コピーして作る</button><button data-s="del" data-i="'+i+'">'+(arm==='del'+t.id?'本当にけす':'けす')+'</button></li>';
+  }).join('') : '<li><span class="note">まだありません。上の「保存する」で、作ったテストを残せます。</span></li>';
+}
+async function savedAction(a, i) {
+  const t = savedList[i]; if (!t) return;
+  const m = $('saveMsg');
+  if (a === 'open') { loadRec(t); state.curId = t.id; state.curName = t.name || ''; editing = -1; renderAll(); snap(); m.textContent = '「' + state.curName + '」を開きました。'; }
+  else if (a === 'dup') { loadRec(t); state.curId = ''; state.curName = (t.name || 'テスト') + ' のコピー'; editing = -1; renderAll(); snap(); m.textContent = '「' + t.name + '」を写しました。直してから「保存する」をおすと、新しいテストとして残ります。'; }
+  else if (a === 'ren') {
+    const nm = $('saveName').value.trim();
+    if (!nm || nm === t.name) { m.textContent = '上の名前の欄に新しい名前を書いてから、「名前を変える」をおしてください。'; $('saveName').focus(); return; }
+    try { await putTest(t.id, { name: nm, savedAt: t.savedAt || new Date().toISOString(), cfg: t.cfg || {}, slots: Array.isArray(t.slots) ? t.slots.slice() : [] }); if (state.curId === t.id) state.curName = nm; renderCur(); renderSaved(); m.textContent = '名前を「' + nm + '」に変えました。'; }
+    catch(e) { m.textContent = '名前を変えられませんでした。'; }
+  }
+  else if (a === 'del') {
+    if (arm !== 'del' + t.id) { arm = 'del' + t.id; renderSaved(); m.textContent = '「' + t.name + '」をけすときは、もう一度「本当にけす」をおしてください。'; setTimeout(() => { if (arm === 'del'+t.id) { arm=''; renderSaved(); } }, 6000); return; }
+    arm = '';
+    try { await delTest(t.id); if (state.curId === t.id) { state.curId = ''; } renderCur(); renderSaved(); m.textContent = '「' + t.name + '」をけしました。'; }
+    catch(e) { m.textContent = 'けせませんでした。'; }
+  }
+}
+function saveView() {
+  (async () => { try { if (db) await db.doc('kt_settings/view').set({ kview }); else { const o = lsGet(); o.kview = kview; lsSet(o); } } catch(e) {} })();
+}
+let myTimer = null;
+function saveMy() {
+  clearTimeout(myTimer);
+  myTimer = setTimeout(async () => {
+    try { if (db) await db.doc('kt_settings/mylist').set({ kanji: mylist }); else { const o = lsGet(); o.mylist = mylist; lsSet(o); } }
+    catch(e) { kmsg('マイリストを保存できませんでした。'); }
+  }, 700);
+}
+/* ファイルでやりとり */
+async function exportTest() {
+  const r = rec(); r.name = state.curName || state.title.trim() || defTitle(); r.kind = 'kanji-test'; r.v = 2;
+  const name = safeName(r.name) + '.json';
+  await saveFile(name, JSON.stringify(r, null, 1), $('ioMsg'), '「' + name + '」を保存しました。このファイルをほかの先生に渡せます。');
+}
+$('impFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  try {
+    const t = JSON.parse(await file.text());
+    if (!t || t.kind !== 'kanji-test' || !Array.isArray(t.slots)) throw 0;
+    loadRec(t); state.curId = ''; state.curName = String(t.name || '受け取ったテスト').slice(0, 60);
+    editing = -1; renderAll(); snap();
+    $('ioMsg').textContent = '「' + state.curName + '」を開きました。残すときは「保存する」をおしてください。';
+  } catch(err) { $('ioMsg').textContent = 'このファイルは読みこめませんでした。このページで作ったテストのファイルを選んでください。'; }
+  e.target.value = '';
+});
+
+/* ---------- 操作 ---------- */
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'cnt') { state.count = +t.value; editing = -1; fixOkRow(); if (state.order === 'book') applyOrder('book'); renderAll(); snap(); }
+  else if (t.name === 'mode') { state.mode = t.value; fixOkRow(); if (state.order === 'book') applyOrder('book'); renderAll(); snap(); }
+  else if (t.id === 'okRow') { state.okRow = t.checked; fixOkRow(); changed(); }
+  else if (t.id === 'hojo') { state.hojo = t.checked; renderPreview(); snap(); }
+  else if (t.id === 'ura') { state.ura = t.checked; renderPreview(); snap(); }
+  else if (t.id === 'grade') { state.grade = +t.value; renderKanji(); snap(); }
+  else if (t.id === 'myEdit') { myEdit = t.checked; renderKanji(); }
+  else if (t.name === 'qorder') { state.order = t.value === 'rand' ? 'rand' : 'book'; applyOrder(state.order); changed(); }
+  else if (t.name === 'kview') { kview = t.value === 'list' ? 'list' : 'unit'; renderKanji(); saveView(); }
+});
+$('title').addEventListener('input', e => { state.title = e.target.value; renderPreview(); snap(); });
+$('kgrid').addEventListener('click', e => {
+  const ub = e.target.closest('button[data-u]');
+  if (ub) { unitClick(+ub.dataset.u); return; }
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k;
+  if (myEdit) { mylist = mylist.includes(k) ? mylist.replace(k,'') : mylist + k; renderKanji(); saveMy(); return; }
+  const idx = state.slots.slice(0,state.count).findIndex(s => kanjiOf(s) === k);
+  if (idx >= 0) { state.slots[idx] = ''; changed(); return; }
+  if (!addKanji(k)) { kmsg('あいている番号がありません。'); return; }
+  changed();
+});
+function unitClick(i) {
+  const u = gradeUnits(); if (!u || !u[i]) return;
+  const ks = [...u[i].kanji].filter(k => KDAT[k]);
+  if (myEdit) {
+    const my = new Set(mylist);
+    if (ks.every(k => my.has(k))) mylist = [...mylist].filter(k => !ks.includes(k)).join('');
+    else for (const k of ks) if (!mylist.includes(k)) mylist += k;
+    renderKanji(); saveMy(); return;
+  }
+  const lim = state.slots.slice(0, state.count);
+  const used = new Set(lim.map(kanjiOf));
+  if (ks.every(k => used.has(k))) {
+    for (let j = 0; j < state.count; j++) if (ks.includes(kanjiOf(state.slots[j]))) state.slots[j] = '';
+    kmsg('「'+u[i].name+'」の問題をけしました。'); changed(); return;
+  }
+  let n = 0, full = false;
+  for (const k of ks) { if (used.has(k)) continue; if (!addKanji(k)) { full = true; break; } n++; }
+  kmsg(full && !n ? 'あいている番号がありません。' : full ? '「'+u[i].name+'」から'+n+'字入れました。あいている番号がなくなりました。' : '「'+u[i].name+'」から'+n+'字入れました。');
+  changed();
+}
+$('myAll').onclick = () => { for (const k of gradeList()) if (!mylist.includes(k)) mylist += k; renderKanji(); saveMy(); };
+$('myNone').onclick = () => { const s = new Set(gradeList()); mylist = [...mylist].filter(k => !s.has(k)).join(''); renderKanji(); saveMy(); };
+$('fillRand').onclick = () => fillRandom(false);
+$('fillMy').onclick = () => fillRandom(true);
+let clrArm = false;
+$('clearAll').onclick = () => {
+  if (!clrArm) { clrArm = true; $('clearAll').textContent = 'もう一度おすと、ぜんぶけします'; setTimeout(() => { clrArm = false; $('clearAll').textContent = '問題をぜんぶけす'; }, 4000); return; }
+  clrArm = false; $('clearAll').textContent = '問題をぜんぶけす';
+  state.slots = blank(); changed();
+};
+$('bulkGo').onclick = () => {
+  const chars = [...$('bulk').value].filter(c => /[\u4e00-\u9fff]/.test(c));
+  const none = []; let added = 0, full = false;
+  for (const c of chars) {
+    if (!KDAT[c]) { none.push(c); continue; }
+    if (state.slots.slice(0,state.count).some(s => kanjiOf(s) === c)) continue;
+    if (!addKanji(c)) { full = true; break; }
+    added++;
+  }
+  changed();
+  kmsg(added + '字入れました。' + (none.length ? '例文がない漢字：' + [...new Set(none)].join('') + '（あいている番号の「直す」で自分で書けます）' : '') + (full ? 'あいている番号がなくなりました。' : ''));
+};
+$('qs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, i = +b.dataset.i, S = state.slots;
+  if (a === 'alt') { const p = parse(S[i]); const l = KDAT[p.k]; const j = l.indexOf(S[i]); S[i] = l[(j+1) % l.length]; changed(); }
+  else if (a === 'edit') { editing = editing === i ? -1 : i; renderQs(); const fl = $('edS'); if (fl) fl.focus(); }
+  else if (a === 'up' && i > 0) { [S[i-1],S[i]] = [S[i],S[i-1]]; state.order = ''; changed(); }
+  else if (a === 'down' && i < state.count-1) { [S[i+1],S[i]] = [S[i],S[i+1]]; state.order = ''; changed(); }
+  else if (a === 'del') { S[i] = ''; changed(); }
+  else if (a === 'edno') { editing = -1; renderQs(); }
+  else if (a === 'edrst') { const p = parse(S[i]); S[i] = KDAT[p.k][0]; changed(); }
+  else if (a === 'edok') {
+    const t = $('edS').value.trim(), y = $('edY').value.trim(), o = $('edO').value.trim();
+    const m = t.match(/【([^【】]+)】/g);
+    if (!m || m.length !== 1) { $('edErr').textContent = '問題にする漢字を【 】で一か所だけかこんでください。'; return; }
+    if (!/^[ぁ-ゖー]+$/.test(y)) { $('edErr').textContent = '読みをひらがなで入れてください。'; return; }
+    if (o && !/^[ぁ-ゖー]+$/.test(o)) { $('edErr').textContent = '送りがなはひらがなで入れてください。'; return; }
+    const i1 = t.indexOf('【'), i2 = t.indexOf('】'), k = t.slice(i1+1, i2), rest = t.slice(i2+1);
+    if (!k || /[|]/.test(k)) { $('edErr').textContent = '【 】の中に漢字を入れてください。'; return; }
+    if (o && !rest.startsWith(o)) { $('edErr').textContent = '送りがなは【 】のすぐ後ろに書いてください。'; return; }
+    S[i] = t.slice(0,i1) + '【' + k + '|' + y + (o ? '|' + o : '') + '】' + rest.slice(o.length);
+    changed();
+  }
+});
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { view = b.dataset.v; renderPreview(); } });
+$('dlTest').onclick = () => download('test');
+$('dlAns').onclick = () => download('ans');
+$('saveBtn').onclick = () => doSave(false);
+$('saveNewBtn').onclick = () => doSave(true);
+$('reShuf').onclick = () => { applyOrder('rand'); changed(); kmsg('並びをまぜ直しました。'); };
+$('newBtn').onclick = () => { state.order = 'book'; state.slots = blank(); state.title = ''; state.curId = ''; state.curName = ''; editing = -1; renderAll(); snap(); $('saveMsg').textContent = '新しいテストを始めました。'; };
+$('expBtn').onclick = exportTest;
+$('saved').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) savedAction(b.dataset.s, +b.dataset.i); });
+new ResizeObserver(() => renderPreview()).observe($('pv'));
+
+
+/* ---------- 写真から作る ---------- */
+let phFiles = [], phItems = [];
+const MAXPH = 10;
+function renderThumbs() {
+  const box = $('phThumbs'); box.innerHTML = '';
+  phFiles.forEach(fl => { const im = document.createElement('img'); im.alt = '入れた写真'; im.src = URL.createObjectURL(fl); box.appendChild(im); });
+  $('phGo').disabled = !phFiles.length; $('phClr').hidden = !phFiles.length;
+}
+$('phFile').addEventListener('change', e => {
+  const fs = [...(e.target.files || [])].filter(x => /^image\//.test(x.type));
+  phFiles = phFiles.concat(fs).slice(0, MAXPH); e.target.value = '';
+  renderThumbs(); $('phMsg').textContent = phFiles.length + 'まいの写真を入れました。' + (phFiles.length >= MAXPH ? '（一度に' + MAXPH + 'まいまでです）' : '');
+});
+$('phClr').onclick = () => { phFiles = []; renderThumbs(); $('phMsg').textContent = ''; };
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width*sc); cv.height = Math.round(bmp.height*sc);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
+}
+const PH_PROMPT = `あなたは小学校の先生の手伝いです。画像は、漢字テスト・漢字ドリル・プリントなどの写真です。
+写っている漢字の問題を、写っている順に（縦書きなら右の列から、上の段から）すべて読み取ってください。
+
+問題ごとに、次の4つを返します。
+- bun：問題の言葉。答えになる漢字1字を【】でかこむ。例「意見が【異】なる」「【映】画を見る」
+  ・答えが二字以上の熟語のときは、一字ずつ別の問題に分ける（同じ言葉で【】の位置を変える）。
+  ・送りがなのある言葉は、【】のすぐ後ろに送りがなを書く。例「手紙が【届】く」
+  ・文の終わりの「。」はつけない。
+- yomi：【】の漢字の読み（ひらがな）。
+- okuri：【】のすぐ後ろの送りがな（なければ空の文字）。
+- tashika：写真に答えの漢字が書いてあって、はっきり読み取れたときは true。□やふりがな・ひらがなだけで、入る漢字を考えたときは false。
+
+決まり：写真にない問題は作らない。読めない問題はとばす。漢字以外の問題（計算など）は入れない。
+返す形（JSONだけ）：{"mondai":[{"bun":"意見が【異】なる","yomi":"こと","okuri":"なる","tashika":true}]}`;
+function toMarker(bun, yomi, okuri) {
+  bun = String(bun || '').trim().replace(/。$/, ''); yomi = String(yomi || '').trim(); okuri = String(okuri || '').trim();
+  const m = bun.match(/【([^【】|]+)】/g);
+  if (!m || m.length !== 1) return null;
+  if (!/^[ぁ-ゖー]+$/.test(yomi)) return null;
+  if (okuri && !/^[ぁ-ゖー]+$/.test(okuri)) return null;
+  const i1 = bun.indexOf('【'), i2 = bun.indexOf('】'), k = bun.slice(i1+1, i2), rest = bun.slice(i2+1);
+  if (!/^[\u4e00-\u9fff々]+$/.test(k)) return null;
+  if (okuri && !rest.startsWith(okuri)) okuri = '';
+  return bun.slice(0, i1) + '【' + k + '|' + yomi + (okuri ? '|' + okuri : '') + '】' + rest.slice(okuri.length);
+}
+function renderPh() {
+  $('phRes').hidden = !phItems.length;
+  let h = '<li class="head"><span>入れる</span><span>言葉（【 】が問題）</span><span>読み</span><span>送りがな</span></li>';
+  phItems.forEach((it, i) => {
+    h += '<li><input type="checkbox" data-p="ck" data-i="'+i+'"'+(it.ck?' checked':'')+' aria-label="'+(i+1)+'番目を入れる">'
+      + '<input type="text" data-p="bun" data-i="'+i+'" value="'+esc(it.bun)+'" aria-label="'+(i+1)+'番目の言葉">'
+      + '<input type="text" data-p="yomi" data-i="'+i+'" value="'+esc(it.yomi)+'" aria-label="'+(i+1)+'番目の読み">'
+      + '<input type="text" data-p="okuri" data-i="'+i+'" value="'+esc(it.okuri)+'" aria-label="'+(i+1)+'番目の送りがな">'
+      + (it.doubt || it.bad ? '<span class="dbt">' + (it.bad ? '形が正しくありません。【 】と読みをたしかめてください。' : 'たしかめて：写真に答えの漢字がなく、考えて入れました') + '</span>' : '') + '</li>';
+  });
+  $('phList').innerHTML = h;
+}
+$('phList').addEventListener('input', e => { const x = e.target, i = +x.dataset.i; if (!phItems[i]) return; if (x.dataset.p === 'ck') phItems[i].ck = x.checked; else phItems[i][x.dataset.p] = x.value; });
+$('phList').addEventListener('change', e => { const x = e.target; if (x.dataset.p === 'ck') phItems[+x.dataset.i].ck = x.checked; });
+let phBusy = false;
+$('phGo').onclick = async () => {
+  if (phBusy || !phFiles.length) return;
+  const m = $('phMsg');
+  const key = getKey();
+  if (!key) { m.textContent = '写真から作るには、先に「APIキーを入れる」でキーを入れてください。'; $('keyBox').open = true; return; }
+  phBusy = true; $('phGo').disabled = true;
+  m.textContent = '読み取っています。写真のまい数によって、1〜2分かかることがあります…';
+  try {
+    const blobs = []; for (const fl of phFiles) blobs.push(await shrink(fl));
+    const v = await readPhotos(key, blobs);
+    const list = (v && Array.isArray(v.mondai)) ? v.mondai : (Array.isArray(v) ? v : []);
+    phItems = list.slice(0, 200).map(x => {
+      const bun = String(x && x.bun || '').slice(0, 40), yomi = String(x && x.yomi || '').slice(0, 20), okuri = String(x && x.okuri || '').slice(0, 10);
+      const ok = !!toMarker(bun, yomi, okuri);
+      return { bun, yomi, okuri, ck: ok, bad: !ok, doubt: !(x && x.tashika === true) };
+    });
+    renderPh();
+    m.textContent = phItems.length ? phItems.length + '問を読み取りました。下の一覧をたしかめて、直すところがあれば直してください。' : '問題を読み取れませんでした。問題がはっきり写っている写真でためしてください。';
+  } catch(e) {
+    m.textContent = phErrText(e && e.code);
+  }
+  phBusy = false; $('phGo').disabled = !phFiles.length;
+};
+$('phIn').onclick = () => {
+  const n = state.count, okStart = n - P().per;
+  let added = 0, bad = 0, full = 0;
+  for (const it of phItems) {
+    if (!it.ck) continue;
+    const mk = toMarker(it.bun, it.yomi, it.okuri);
+    if (!mk) { it.bad = true; bad++; continue; }
+    const p = parse(mk);
+    let i = -1;
+    if (p.okuri) for (let j = okStart; j < n; j++) if (inOkRow(j) && !state.slots[j]) { i = j; break; }
+    if (i < 0) i = state.slots.slice(0, n).findIndex((s, j) => !s && !inOkRow(j));
+    if (i < 0) i = state.slots.slice(0, n).indexOf('');
+    if (i < 0) { full++; continue; }
+    state.slots[i] = mk; it.ck = false; it.used = true; added++;
+  }
+  if (added) state.order = '';
+  renderPh(); changed();
+  const left = state.slots.slice(0, n).filter(s => !s).length;
+  $('phMsg').textContent = added + '問をテストに入れました。' + (bad ? bad + '問は形が正しくないので入れていません。' : '') + (full ? full + '問は入るところがありませんでした。' : '') + (left ? 'あと' + left + '問あいています。「あいたところをおまかせでうめる」でうめられます。' : '');
+};
+$('phFill').onclick = () => { fillRandom(false); const left = state.slots.slice(0, state.count).filter(s => !s).length; $('phMsg').textContent = 'あいたところをうめました。' + (left ? 'まだ' + left + '問あいています。' : ''); };
+
+/* ---------- APIキー（使う人のもの。このブラウザからAnthropicへ直接送るだけ） ---------- */
+const KEYS = 'kt-anthropic-key';
+function getKey() {
+  let k = '';
+  try { k = sessionStorage.getItem(KEYS) || ''; } catch(e) {}
+  if (!k) { try { k = localStorage.getItem(KEYS) || ''; } catch(e) {} }
+  return k;
+}
+function renderKey() {
+  const has = !!getKey();
+  let kept = false; try { kept = !!localStorage.getItem(KEYS); } catch(e) {}
+  $('keyNone').hidden = has;
+  $('keyKeep').checked = kept;
+  $('keyMsg').textContent = has ? (kept ? 'キーが入っています（このブラウザに覚えています）。' : 'キーが入っています（このタブを閉じると消えます）。') : 'キーはまだ入っていません。';
+}
+$('keyUse').onclick = () => {
+  const k = $('apiKey').value.trim();
+  $('apiKey').value = '';
+  if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)) { $('keyMsg').textContent = 'キーの形が正しくないようです。「sk-ant-」で始まるキーを入れてください。'; return; }
+  try { sessionStorage.setItem(KEYS, k); } catch(e) {}
+  try { if ($('keyKeep').checked) localStorage.setItem(KEYS, k); else localStorage.removeItem(KEYS); } catch(e) {}
+  renderKey();
+};
+$('keyKeep').addEventListener('change', e => {
+  const k = getKey(); if (!k) return;
+  try { if (e.target.checked) localStorage.setItem(KEYS, k); else localStorage.removeItem(KEYS); } catch(err) {}
+  renderKey();
+});
+$('keyDel').onclick = () => {
+  try { sessionStorage.removeItem(KEYS); } catch(e) {}
+  try { localStorage.removeItem(KEYS); } catch(e) {}
+  $('apiKey').value = ''; renderKey(); $('keyMsg').textContent = 'キーを消しました。';
+};
+const PH_SCHEMA = { type:'object', additionalProperties:false, required:['mondai'], properties:{ mondai:{ type:'array', items:{ type:'object', additionalProperties:false, required:['bun','yomi','okuri','tashika'], properties:{ bun:{type:'string'}, yomi:{type:'string'}, okuri:{type:'string'}, tashika:{type:'boolean'} } } } } };
+const b64 = blob => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ng(r.error); r.readAsDataURL(blob); });
+function phErr(code) { const e = new Error(code); e.code = code; return e; }
+function phErrText(code) {
+  return code === 'auth' ? 'キーが使えませんでした。キーが正しいか、Anthropicのコンソールでたしかめてください。'
+    : code === 'cors' ? 'このキーの組織の設定では、ブラウザから直接使えないようです。'
+    : code === 'rate_limited' ? '少し時間をおいてから、もう一度おしてください。'
+    : code === 'credit' ? 'キーの利用料の残りや上限をたしかめてください。'
+    : code === 'net' ? 'インターネットにつながらないか、Anthropicにつながりませんでした。'
+    : code === 'refusal' ? 'この写真は読み取れませんでした。別の写真でためしてください。'
+    : '読み取れませんでした。もう一度おすか、写真を変えてください。';
+}
+async function readPhotos(key, blobs) {
+  const content = [];
+  for (const b of blobs) content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: await b64(b) } });
+  content.push({ type:'text', text: PH_PROMPT });
+  let res;
+  try {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+      headers:{ 'content-type':'application/json', 'x-api-key': key, 'anthropic-version':'2026-10-21', 'anthropic-beta':'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({ model:'claude-opus-5-6', max_tokens:16000, fallbacks:'default', output_config:{ effort:'medium', format:{ type:'json_schema', schema: PH_SCHEMA } }, messages:[{ role:'user', content }] })
+    });
+  } catch(e) { throw phErr('net'); }
+  let j = null; try { j = await res.json(); } catch(e) {}
+  if (!res.ok) {
+    const msg = String(j && j.error && j.error.message || '');
+    if (res.status === 401 && /CORS/i.test(msg)) throw phErr('cors');
+    if (res.status === 401 || res.status === 403) throw phErr('auth');
+    if (res.status === 429) throw phErr('rate_limited');
+    if (res.status === 400 && /credit|billing|balance/i.test(msg)) throw phErr('credit');
+    throw phErr('other');
+  }
+  if (!j || j.stop_reason === 'refusal') throw phErr('refusal');
+  if (j.stop_reason !== 'end_turn') throw phErr('other');
+  const texts = (j.content || []).filter(c => c && c.type === 'text');
+  if (!texts.length) throw phErr('other');
+  try { return JSON.parse(texts[texts.length - 1].text); } catch(e) { throw phErr('other'); }
+}
+
+/* ---------- 書きかけを残す（このブラウザの中に） ---------- */
+const CUR = 'kanji-test-public-current';
+const hot = { data: (() => { try { return JSON.parse(localStorage.getItem(CUR) || 'null') || {}; } catch(e) { return {}; } })() };
+let snapT = null;
+function snap() { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(CUR, JSON.stringify({ state })); } catch(e) {} }, 400); }
+function start(d) {
+  if (d && d.state && Array.isArray(d.state.slots)) { const s = d.state; loadRec({ cfg: s, slots: s.slots }); state.grade = 6; state.curId = s.curId || ''; state.curName = s.curName || ''; }
+  renderAll(); snap(); initStore();
+}
+start(hot.data || {}); renderKey();
+
+}
+</script>
+</body>
+</html>
