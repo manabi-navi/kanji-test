@@ -122,17 +122,19 @@ label.file input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .rows{flex:1;display:flex;flex-direction:column;border-top:1pt solid #000;border-bottom:1pt solid #000}
 .qrow{flex:1 1 0;display:flex;flex-direction:row-reverse;min-height:0}
 .qrow+.qrow{border-top:.9pt dotted #333}
-.q{flex:1 1 0;width:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:1.4mm}
-.q .no{flex:none;border:.6pt solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;margin-bottom:1.2mm}
-.q .tx{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.q{flex:1 1 0;width:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:1mm}
+.q .no{flex:none;border:.6pt solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;margin-bottom:.8mm}
+.q .tx{flex:1;display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:1.2mm;position:relative;width:100%}
+.q .cl{flex:none;display:flex;flex-direction:column;align-items:center;position:relative}
 .g{display:block;writing-mode:vertical-rl;flex:none;white-space:nowrap}
 .g1{font-style:normal;writing-mode:vertical-rl}
-.bx{position:relative;border:1pt solid #000;flex:none;display:flex;flex-direction:column}
-.bx .c{position:relative;flex:none}
-.bx .ak{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bx{position:relative;flex:none}
+.bx .fr{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}
+.bx .fr rect{fill:none;stroke:#000}
+.bx .fr .cr{stroke:#8a8a8a;fill:none}
+.sheet:not(.hojo) .bx .fr .cr{display:none}
+.bx .ak{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .bx .ak text{fill:#e60012;font-weight:bold;font-family:inherit}
-.hojo .bx .c::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5pt dashed #8a8a8a}
-.hojo .bx .c::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:.5pt dashed #8a8a8a}
 .bx .yo{position:absolute;left:100%;top:0;bottom:0;margin-left:.8mm;writing-mode:vertical-rl;display:flex;justify-content:center;align-items:center;line-height:1;white-space:nowrap}
 .tg{position:relative;flex:none;border-right:1pt solid #000;padding-right:.3mm}
 .zn{position:absolute;right:100%;top:0;margin-right:1.6mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
@@ -146,10 +148,9 @@ label.file input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .hd .hm .ci{border:.8pt dashed #555;border-radius:50%}
 .hd .hm .t{font-size:2.6mm;margin-top:1mm;font-family:"BIZ UDPGothic","BIZ UDGothic","IPAGothic",sans-serif;color:#333}
 .ura .uh{flex:none;font-weight:bold;letter-spacing:.06em;border:1pt solid #000;border-radius:2mm;padding:4mm 2.5mm}
-.ura .ug{display:grid;border-top:1pt solid #000;border-right:1pt solid #000;direction:rtl;align-self:flex-start;flex:none}
-.ura .ug div{border-left:.75pt solid #000;border-bottom:.75pt solid #000;position:relative}
-.ura.hojo .ug div::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:.5pt dashed #9a9a9a}
-.ura.hojo .ug div::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:.5pt dashed #9a9a9a}
+.ura .ug{display:block;align-self:flex-start;flex:none;overflow:visible}
+.ura .ug .cr{stroke:#9a9a9a;fill:none}
+.ura:not(.hojo) .ug .cr{display:none}
 </style>
 </head>
 <body>
@@ -294,9 +295,9 @@ const PAT = /【([^|】]+)\|([^|】]+)(?:\|([^】]*))?】/;
 const kn = n => { const d='〇一二三四五六七八九'; if (n<10) return d[n]; const t=Math.floor(n/10), o=n%10; return (t>1?d[t]:'')+'十'+(o?d[o]:''); };
 /* 紙：rows 段 × per 問 */
 const PAPER = {
-  50:{w:364,h:257,name:'B4（JIS）横',rows:5,per:10,pt:2},
-  25:{w:210,h:297,name:'A4縦',rows:5,per:5,pt:4},
-  10:{w:297,h:210,name:'A4横',rows:2,per:5,pt:10}
+  50:{w:364,h:257,name:'B4（JIS）横',rows:5,per:10,pt:2,S:15,Y:3.2},
+  25:{w:210,h:297,name:'A4縦',rows:5,per:5,pt:4,S:16,Y:3.3},
+  10:{w:297,h:210,name:'A4横',rows:2,per:5,pt:10,S:18,Y:3.6}
 };
 const blank = () => Array(50).fill('');
 let state = { order:'book', count:50, mode:'kaki', okRow:true, hojo:true, ura:true, title:'', grade:6, slots:blank(), curId:'', curName:'' };
@@ -327,29 +328,83 @@ function zone(text, h, w, ans, F, before, Z, cap) {
   const top = Math.max(-before, Math.min(0, Z.avail - before - h));
   return '<div class="zn" style="width:'+f(w)+';height:'+f(h)+';top:'+f(top)+'">' + (ans ? '<span class="an" style="font-size:'+f(Math.min(F*1.05, w*0.8, cap || 99))+';letter-spacing:'+f(F*0.25)+';padding-top:'+f(F*0.25)+'">' + esc(text) + '</span>' : '') + '</div>';
 }
+/* 1問を、上から下へ並ぶ部品（字・□・線を引いた言葉）に分けて、行（たての列）につめる */
+function qCols(i, p, Z) {
+  if (!p) return [];
+  const F = Z.F, toks = [];
+  const chars = s => { for (const ch of s) toks.push({ t:'c', ch, h:F }); };
+  if (state.mode === 'yomi') { chars(p.pre); toks.push({ t:'y', h:F }); chars(p.okuri + p.post); }
+  else if (isOk(i, p)) { chars(p.pre); toks.push({ t:'o', h:(p.yomi + p.okuri).length * F }); chars(p.post); }
+  else { chars(p.pre); toks.push({ t:'b', h:Z.S + 0.4*F }); chars(p.okuri + p.post); }
+  const cols = [[]]; let used = 0;
+  for (const k of toks) {
+    if (used + k.h > Z.avail + 0.01 && cols[cols.length-1].length) { cols.push([]); used = 0; }
+    cols[cols.length-1].push(k); used += k.h;
+  }
+  /* 2行目が1字だけにならないように、また小さい「っ」などで始まらないように、1行目の終わりの字を送る */
+  const NOHEAD = 'ぁぃぅぇぉっゃゅょゎァィゥェォッャュョー、。）」';
+  for (let c = 1; c < cols.length; c++) {
+    const a = cols[c-1], b = cols[c];
+    const chars = col => col.filter(k => k.t === 'c').length;
+    let guard = 3;
+    while (guard-- > 0 && a.length > 1 && a[a.length-1].t === 'c' && (b.length < 2 && chars(b) === b.length || (b[0].t === 'c' && NOHEAD.includes(b[0].ch)))) {
+      const sum = b.reduce((s,k) => s + k.h, 0);
+      if (sum + a[a.length-1].h > Z.avail + 0.01) break;
+      b.unshift(a.pop());
+    }
+  }
+  for (const col of cols) { let at = 0; for (const k of col) { k.at = at; at += k.h; } }
+  return cols;
+}
 function qInner(i, p, ans, Z) {
   if (!p) return '';
-  const F = Z.F;
-  if (state.mode === 'yomi') {
-    const h = Math.min(Z.avail - 0.5, Math.max(F*1.6, p.yomi.length*Z.ZY + 6));
-    return gl(p.pre, F) + '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(p.k) + '</i>' + zone(p.yomi, h, Z.ZW, ans, Z.ZY, p.pre.length*F, Z) + '</div>' + gl(p.okuri + p.post, F);
-  }
-  if (isOk(i, p)) {
-    const word = p.yomi + p.okuri, n = 1 + p.okuri.length;
-    const h = Math.min(Z.avail - 0.5, Math.max(word.length*F + 2, n*Z.ZK + 7));
-    return gl(p.pre, F) + '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(word) + '</i>' + zone(p.k + p.okuri, h, Z.ZW, ans, Z.ZK, p.pre.length*F, Z, Z.S*0.64) + '</div>' + gl(p.post, F);
-  }
-  const S = Z.S;
-  let fs = Z.Y; if (p.yomi.length*fs > S*0.98) fs = S*0.98/p.yomi.length;
-  const box = '<div class="bx" style="width:'+f(S)+';height:'+f(S)+';margin:'+f(0.2*F)+' 0"><div class="c" style="height:'+f(S)+'">' + (ans ? '<svg class="ak" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="70">' + esc(p.k) + '</text></svg>' : '') + '</div><div class="yo" style="font-size:'+f(fs)+';width:'+f(Z.Y*1.15)+'">' + esc(p.yomi) + '</div></div>';
-  return gl(p.pre, F) + box + gl(p.okuri + p.post, F);
+  const F = Z.F, cols = qCols(i, p, Z);
+  return cols.map(col => {
+    let h = '', run = '', pad = '';
+    const flush = () => { if (run) { h += gl(run, F); run = ''; } };
+    for (const k of col) {
+      if (k.t === 'c') { run += k.ch; continue; }
+      flush();
+      if (k.t === 'y') {
+        const zh = Math.min(Z.avail - 0.5, Math.max(F*1.6, p.yomi.length*Z.ZY + 6));
+        h += '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(p.k) + '</i>' + zone(p.yomi, zh, Z.ZW, ans, Z.ZY, k.at, Z) + '</div>';
+        pad = 'padding-left:'+f(Z.ZW+2);
+      } else if (k.t === 'o') {
+        const word = p.yomi + p.okuri, n = 1 + p.okuri.length;
+        const zh = Math.min(Z.avail - 0.5, Math.max(word.length*F + 2, n*Z.ZK + 7));
+        h += '<div class="tg" style="font-size:'+f(F)+';line-height:'+f(F)+'"><i class="g1">' + esc(word) + '</i>' + zone(p.k + p.okuri, zh, Z.ZW, ans, Z.ZK, k.at, Z, Z.S*0.64) + '</div>';
+        pad = 'padding-left:'+f(Z.ZW+2);
+      } else {
+        h += boxHTML(p, ans, Z);
+        pad = 'padding-right:'+f(Z.Y*1.15+1);
+      }
+    }
+    flush();
+    return '<div class="cl"'+(pad ? ' style="'+pad+'"' : '')+'>' + h + '</div>';
+  }).join('');
 }
-/* 1問の長さ：[文字の数, 文字でない部分の長さ(mm)] */
-function qLen(i, p, Z) {
-  if (!p) return [0,0];
-  if (state.mode === 'yomi') return [p.pre.length + 1 + p.okuri.length + p.post.length, 0];
-  if (isOk(i, p)) return [p.pre.length + p.yomi.length + p.okuri.length + p.post.length, 0];
-  return [p.pre.length + p.okuri.length + p.post.length, Z.S + 0.4*Z.F];
+/* 書く□：外わくと十字の補助線を、1まいの絵としてかく（印刷でずれないように） */
+function boxHTML(p, ans, Z) {
+  const S = Z.S, F = Z.F, u = +(S*10).toFixed(2), b = 3.528, c = 1.764;
+  let fs = Z.Y; if (p.yomi.length*fs > S*0.98) fs = S*0.98/p.yomi.length;
+  const fr = '<svg class="fr" viewBox="0 0 '+u+' '+u+'" aria-hidden="true"><rect x="'+(b/2)+'" y="'+(b/2)+'" width="'+(u-b).toFixed(2)+'" height="'+(u-b).toFixed(2)+'" stroke-width="'+b+'"/>'
+    + '<path class="cr" d="M'+(u/2)+' '+b+'V'+(u-b).toFixed(2)+'M'+b+' '+(u/2)+'H'+(u-b).toFixed(2)+'" stroke-width="'+c+'" stroke-dasharray="6 4.5" stroke-dashoffset="'+(((u/2-b)%10.5)+3).toFixed(2)+'"/></svg>';
+  return '<div class="bx" style="width:'+f(S)+';height:'+f(S)+';margin:'+f(0.2*F)+' 0">' + fr
+    + (ans ? '<svg class="ak" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="70">' + esc(p.k) + '</text></svg>' : '')
+    + '<div class="yo" style="font-size:'+f(fs)+';width:'+f(Z.Y*1.15)+'">' + esc(p.yomi) + '</div></div>';
+}
+/* うらの練習わく：1まいの絵としてかく */
+function uraGrid(cols, rws, cell) {
+  const W = cols*cell*10, H = rws*cell*10, b = 3.528, t = 2.646, c = 1.764, C = cell*10;
+  let d = '', x = '';
+  for (let k=1;k<cols;k++) d += 'M'+(k*C)+' 0V'+H;
+  for (let k=1;k<rws;k++) d += 'M0 '+(k*C)+'H'+W;
+  for (let k=0;k<cols;k++) x += 'M'+(k*C+C/2)+' 0V'+H;
+  for (let k=0;k<rws;k++) x += 'M0 '+(k*C+C/2)+'H'+W;
+  return '<svg class="ug" viewBox="0 0 '+W+' '+H+'" style="width:'+(cols*cell)+'mm;height:'+(rws*cell)+'mm" aria-hidden="true">'
+    + '<path class="cr" d="'+x+'" stroke-width="'+c+'" stroke-dasharray="6 4.5"/>'
+    + '<path d="'+d+'" stroke="#000" stroke-width="'+t+'" fill="none"/>'
+    + '<rect x="'+(b/2)+'" y="'+(b/2)+'" width="'+(W-b)+'" height="'+(H-b)+'" stroke="#000" stroke-width="'+b+'" fill="none"/></svg>';
 }
 /* 紙の上の決まった言葉を、選んだ学年に合わせる。まだ習っていない漢字はひらがなにする（先生が打った題名はそのまま） */
 const KAMI = [['漢字',3,'かん字'],['問',3,'もん'],['言葉',3,'ことば'],['送り',3,'おくり'],['練習',3,'れんしゅう'],['線',2,'せん'],['書',2,'か'],['読み',2,'よみ'],['点数',2,'てんすう'],['点',2,'てん'],['名前',2,'なまえ'],['答え',2,'こたえ']];
@@ -370,23 +425,23 @@ function sheetHTML(kind) {
   const ttl = tcy(esc(state.title.trim() || kami(defTitle())));
   if (kind === 'ura') {
     const cell = 16, cols = Math.floor((Pp.w - 16 - 2 - 13) / cell), rws = Math.floor((Pp.h - 16) / cell);
-    let cells = ''; for (let i=0;i<cols*rws;i++) cells += '<div></div>';
-    return '<div class="sheet ura'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm"><div class="uh v" style="font-size:5.5mm">'+kami('まちがえた漢字を練習しよう')+'</div><div class="ug" style="grid-template-columns:repeat('+cols+','+cell+'mm);grid-template-rows:repeat('+rws+','+cell+'mm)">'+cells+'</div>' + DECO('一字ずつ、ていねいに') + '</div>';
+    return '<div class="sheet ura'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm"><div class="uh v" style="font-size:5.5mm">'+kami('まちがえた漢字を練習しよう')+'</div>' + uraGrid(cols, rws, cell) + DECO('一字ずつ、ていねいに') + '</div>';
   }
   const ans = kind === 'ans';
   const hdW = Pp.w > 300 ? 27 : 24, insW = 8;
   const colW = (Pp.w - 16 - hdW - insW - 4) / per;
   const rowH = (Pp.h - 16 - 2) / rows;
-  const noD = Math.min(5, colW*0.2);
-  const avail = rowH - noD - 1.4 - 1.2 - 2;
-  const Z = { S: Math.min(12, colW*0.42), Y: 2.9, ZW: Math.min(state.mode === 'yomi' ? 10 : 12.5, colW*0.42), ZY: 4.8, ZK: 11, avail };
-  Z.F = 5.2;
+  const noD = Math.min(4.6, colW*0.2);
+  const avail = rowH - noD - 1 - 0.8 - 1.6;
+  const Z = { S: Math.min(Pp.S, colW*0.55), Y: Pp.Y, ZW: Math.min(state.mode === 'yomi' ? 11 : 14, colW*0.45), ZY: 4.8, ZK: 12.5, avail, colW };
   const ps = state.slots.slice(0,n).map(parse);
-  ps.forEach((p,i) => { const [c, m] = qLen(i, p, Z); if (c) Z.F = Math.min(Z.F, (avail - m) / c); });
-  if (Z.F < 3.7) { /* 文字が小さくなりすぎるときは□を小さくする */
-    Z.F = 3.7;
-    ps.forEach((p,i) => { if (!p || state.mode==='yomi' || isOk(i,p)) return; const [c] = qLen(i,p,Z); Z.S = Math.max(8, Math.min(Z.S, avail - c*Z.F - 0.4*Z.F)); });
-    ps.forEach((p,i) => { const [c, m] = qLen(i, p, Z); if (c) Z.F = Math.min(Z.F, (avail - m) / c); });
+  /* 文字の大きさ：1行に入るならその大きさ。入らない問題があるときは、2行に折り返して読みやすい大きさを保つ */
+  const best = (lines, lo, hi) => { for (let F = hi; F >= lo - 1e-9; F -= 0.1) { Z.F = F; if (ps.every((p,i) => qCols(i, p, Z).length <= lines)) return F; } return 0; };
+  let F1 = best(1, 4.2, 5.0);
+  Z.F = F1 || best(2, 3.8, 4.3);
+  if (!Z.F) { /* それでも入らないときだけ□を少し小さくする */
+    Z.F = 3.8;
+    while (Z.S > 10 && !ps.every((p,i) => qCols(i, p, Z).length <= 2)) Z.S -= 0.5;
   }
   let h = '<div class="sheet'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm">';
   h += '<div class="hd" style="width:'+hdW+'mm"><div class="tt"><div class="v" style="font-size:'+(Pp.w>300?7:6.2)+'mm">'+ttl+(ans?'<span class="a">'+kami('（答え）')+'</span>':'')+'</div></div>';
@@ -399,7 +454,7 @@ function sheetHTML(kind) {
     h += '<div class="qrow">';
     for (let c=0;c<per;c++) {
       const i = r*per + c;
-      h += '<div class="q"><div class="no" style="width:'+f(noD)+';height:'+f(noD)+';font-size:'+f(noD*0.56)+';background:'+RC[r % RC.length][0]+';border-color:'+RC[r % RC.length][1]+'">'+(i+1)+'</div><div class="tx" style="'+((state.mode==='yomi'||isOk(i,ps[i])) ? 'padding-left:'+f(Z.ZW+2) : 'padding-right:'+f(Z.Y*1.15+1))+'">'+qInner(i, ps[i], ans, Z)+'</div></div>';
+      h += '<div class="q"><div class="no" style="width:'+f(noD)+';height:'+f(noD)+';font-size:'+f(noD*0.56)+';background:'+RC[r % RC.length][0]+';border-color:'+RC[r % RC.length][1]+'">'+(i+1)+'</div><div class="tx">'+qInner(i, ps[i], ans, Z)+'</div></div>';
     }
     h += '</div>';
   }
