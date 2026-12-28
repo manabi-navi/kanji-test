@@ -351,6 +351,9 @@ function qLen(i, p, Z) {
   if (isOk(i, p)) return [p.pre.length + p.yomi.length + p.okuri.length + p.post.length, 0];
   return [p.pre.length + p.okuri.length + p.post.length, Z.S + 0.4*Z.F];
 }
+/* 紙の上の決まった言葉を、選んだ学年に合わせる。まだ習っていない漢字はひらがなにする（先生が打った題名はそのまま） */
+const KAMI = [['漢字',3,'かん字'],['問',3,'もん'],['言葉',3,'ことば'],['送り',3,'おくり'],['練習',3,'れんしゅう'],['線',2,'せん'],['書',2,'か'],['読み',2,'よみ'],['点数',2,'てんすう'],['点',2,'てん'],['名前',2,'なまえ'],['答え',2,'こたえ']];
+const kami = s => KAMI.reduce((x, [w, g, y]) => state.grade < g ? x.split(w).join(y) : x, s);
 function insText() {
   if (state.mode === 'yomi') return '――線の漢字の読みがなを書きましょう。';
   const anyOk = state.okRow && state.slots.slice(state.count - P().per, state.count).some(s => { const p = parse(s); return p && p.okuri; });
@@ -358,17 +361,17 @@ function insText() {
 }
 /* 段ごとの番号の色（うすい地・こい線。白黒でも読める） */
 const RC = [['#fde3e1','#c0504d'],['#fdebd3','#c87f2a'],['#e4f1dc','#5b8c3e'],['#dfeaf7','#3f6ea5'],['#ece3f4','#7a5aa0']];
-const TAB = () => '<div class="tab">めざせ100点</div>';
+const TAB = () => '<div class="tab">' + kami('めざせ100点') + '</div>';
 /* 自作の小さな絵：えんぴつと星 */
-const DECO = '<div class="deco"><svg viewBox="0 0 46 12" aria-hidden="true"><rect x="0.6" y="3.4" width="3" height="5.2" rx="0.8" fill="#f2a5a8" stroke="#333" stroke-width=".6"/><rect x="3.6" y="3.4" width="20" height="5.2" fill="#f7cf5c" stroke="#333" stroke-width=".6"/><line x1="3.6" y1="6" x2="23.6" y2="6" stroke="#d9a92e" stroke-width=".5"/><polygon points="23.6,3.4 30.4,6 23.6,8.6" fill="#f6dfba" stroke="#333" stroke-width=".6"/><polygon points="28.4,5.2 30.4,6 28.4,6.8" fill="#333"/><polygon points="39,1.2 40.4,4.4 43.8,4.6 41.2,6.8 42,10.2 39,8.4 36,10.2 36.8,6.8 34.2,4.6 37.6,4.4" fill="#ffd95a" stroke="#333" stroke-width=".6" stroke-linejoin="round"/></svg>さいごまで、ていねいに書こう</div>';
+const DECO = t => '<div class="deco"><svg viewBox="0 0 46 12" aria-hidden="true"><rect x="0.6" y="3.4" width="3" height="5.2" rx="0.8" fill="#f2a5a8" stroke="#333" stroke-width=".6"/><rect x="3.6" y="3.4" width="20" height="5.2" fill="#f7cf5c" stroke="#333" stroke-width=".6"/><line x1="3.6" y1="6" x2="23.6" y2="6" stroke="#d9a92e" stroke-width=".5"/><polygon points="23.6,3.4 30.4,6 23.6,8.6" fill="#f6dfba" stroke="#333" stroke-width=".6"/><polygon points="28.4,5.2 30.4,6 28.4,6.8" fill="#333"/><polygon points="39,1.2 40.4,4.4 43.8,4.6 41.2,6.8 42,10.2 39,8.4 36,10.2 36.8,6.8 34.2,4.6 37.6,4.4" fill="#ffd95a" stroke="#333" stroke-width=".6" stroke-linejoin="round"/></svg>' + kami(t) + '</div>';
 function sheetHTML(kind) {
   const Pp = P(), n = state.count, rows = Pp.rows, per = Pp.per;
   const hojo = state.hojo ? ' hojo' : '';
-  const ttl = tcy(esc(state.title.trim() || defTitle()));
+  const ttl = tcy(esc(state.title.trim() || kami(defTitle())));
   if (kind === 'ura') {
     const cell = 16, cols = Math.floor((Pp.w - 16 - 2 - 13) / cell), rws = Math.floor((Pp.h - 16) / cell);
     let cells = ''; for (let i=0;i<cols*rws;i++) cells += '<div></div>';
-    return '<div class="sheet ura'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm"><div class="uh v" style="font-size:5.5mm">まちがえた漢字を練習しよう</div><div class="ug" style="grid-template-columns:repeat('+cols+','+cell+'mm);grid-template-rows:repeat('+rws+','+cell+'mm)">'+cells+'</div>' + DECO.replace('さいごまで、ていねいに書こう','一字ずつ、ていねいに') + '</div>';
+    return '<div class="sheet ura'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm"><div class="uh v" style="font-size:5.5mm">'+kami('まちがえた漢字を練習しよう')+'</div><div class="ug" style="grid-template-columns:repeat('+cols+','+cell+'mm);grid-template-rows:repeat('+rws+','+cell+'mm)">'+cells+'</div>' + DECO('一字ずつ、ていねいに') + '</div>';
   }
   const ans = kind === 'ans';
   const hdW = Pp.w > 300 ? 27 : 24, insW = 8;
@@ -386,11 +389,11 @@ function sheetHTML(kind) {
     ps.forEach((p,i) => { const [c, m] = qLen(i, p, Z); if (c) Z.F = Math.min(Z.F, (avail - m) / c); });
   }
   let h = '<div class="sheet'+hojo+'" style="width:'+Pp.w+'mm;height:'+Pp.h+'mm">';
-  h += '<div class="hd" style="width:'+hdW+'mm"><div class="tt"><div class="v" style="font-size:'+(Pp.w>300?7:6.2)+'mm">'+ttl+(ans?'<span class="a">（答え）</span>':'')+'</div></div>';
+  h += '<div class="hd" style="width:'+hdW+'mm"><div class="tt"><div class="v" style="font-size:'+(Pp.w>300?7:6.2)+'mm">'+ttl+(ans?'<span class="a">'+kami('（答え）')+'</span>':'')+'</div></div>';
   h += '<div class="dt" style="height:'+(Pp.h>250?36:30)+'mm"><div class="v" style="font-size:4.2mm">　　月</div><div class="v" style="font-size:4.2mm">　　日</div></div>';
-  h += '<div class="lb">名前</div><div class="nmb" style="flex:1"></div>';
-  h += '<div class="lb"'+(Pp.pt>=10?' style="font-size:2.7mm"':'')+'>点数（1問'+Pp.pt+'点）</div><div class="ten" style="height:14mm"><span>／</span>100</div></div>';
-  h += '<div class="ins" style="width:'+insW+'mm"><div class="v" style="font-size:3.8mm">'+esc(insText()).replace('□','<span class="ibx"></span>')+'</div></div>';
+  h += '<div class="lb">'+kami('名前')+'</div><div class="nmb" style="flex:1"></div>';
+  h += '<div class="lb"'+(Pp.pt>=10?' style="font-size:2.7mm"':'')+'>'+(state.grade < 2 ? '1もん'+Pp.pt+'てん' : kami('点数（1問'+Pp.pt+'点）'))+'</div><div class="ten" style="height:14mm"><span>／</span>100</div></div>';
+  h += '<div class="ins" style="width:'+insW+'mm"><div class="v" style="font-size:3.8mm">'+esc(kami(insText())).replace('□','<span class="ibx"></span>')+'</div></div>';
   h += '<div class="rows">';
   for (let r=0;r<rows;r++) {
     h += '<div class="qrow">';
@@ -400,7 +403,7 @@ function sheetHTML(kind) {
     }
     h += '</div>';
   }
-  h += '</div>' + TAB() + DECO + '</div>';
+  h += '</div>' + TAB() + DECO('さいごまで、ていねいに書こう') + '</div>';
   return h;
 }
 
@@ -760,7 +763,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'okRow') { state.okRow = t.checked; fixOkRow(); changed(); }
   else if (t.id === 'hojo') { state.hojo = t.checked; renderPreview(); snap(); }
   else if (t.id === 'ura') { state.ura = t.checked; renderPreview(); snap(); }
-  else if (t.id === 'grade') { state.grade = KDATA[t.value] ? +t.value : 6; renderOrder(); renderKanji(); snap(); }
+  else if (t.id === 'grade') { state.grade = KDATA[t.value] ? +t.value : 6; renderOrder(); renderKanji(); renderPreview(); snap(); }
   else if (t.id === 'myEdit') { myEdit = t.checked; renderKanji(); }
   else if (t.name === 'qorder') { state.order = t.value === 'rand' ? 'rand' : 'book'; applyOrder(state.order); changed(); }
   else if (t.name === 'kview') { kview = t.value === 'list' ? 'list' : 'unit'; renderKanji(); saveView(); }
